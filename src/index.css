@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
+
+
+:root {
+  --font-montserrat: 'Montserrat', sans-serif;
+}
+body {
+  font-family: var(--font-montserrat);
+}
+button{
+  cursor: pointer;
+}
+.input {
+  @apply w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/50;
+}

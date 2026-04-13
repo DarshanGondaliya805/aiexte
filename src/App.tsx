@@ -1,0 +1,108 @@
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+
+// 🔐 Pages
+import LoginPage from "./auth/Login";
+
+// 👨‍💼 Admin Pages
+import Dashboard from "./pages/Dashboard";
+import UsersPage from "./pages/UserPage";
+import ItemsPage from "./pages/Itemmasterpage";
+import SubscriptionsPage from "./pages/SubscriptionsPage";
+import ApiTokensPage from "./pages/ApiTokensPage";
+import Sidebar from "./components/common/Sidebar";
+
+// 👤 User Pages
+import PremiumSubscriptions from "./components/userside/Dashboardpage";
+import UserSubscriptionsPage from "./components/userside/Subscriptionpage";
+
+
+// =========================
+// 🔐 ADMIN LAYOUT
+// =========================
+const AdminLayout = () => {
+  const isAuth = localStorage.getItem("isAuth") === "true";
+  const role = localStorage.getItem("role");
+  const location = useLocation();
+
+  if (!isAuth) return <Navigate to="/login" replace />;
+
+  if (role !== "admin") {
+    // 🔥 prevent loop
+    if (location.pathname !== "/user-dashboard") {
+      return <Navigate to="/user-dashboard" replace />;
+    }
+  }
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-[#F4F7FB]">
+      <Sidebar />
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <Outlet />
+      </main>
+    </div>
+  );
+};
+
+
+// =========================
+// 👤 USER LAYOUT
+// =========================
+const UserLayout = () => {
+  const isAuth = localStorage.getItem("isAuth") === "true";
+  const role = localStorage.getItem("role");
+  const location = useLocation();
+
+  if (!isAuth) return <Navigate to="/login" replace />;
+
+  if (role !== "user") {
+    // 🔥 prevent loop
+    if (location.pathname !== "/dashboard") {
+      return <Navigate to="/dashboard" replace />;
+    }
+  }
+
+  return (
+    <div className="flex h-screen bg-[#F9FAFB]">
+      <Sidebar />
+      <main className="flex-1 overflow-auto p-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+};
+
+
+// =========================
+// 🚀 APP ROUTES
+// =========================
+export default function App() {
+  return (
+    <Routes>
+
+      {/* Default */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+
+      {/* Public */}
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* ================= ADMIN ================= */}
+      <Route element={<AdminLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/items" element={<ItemsPage />} />
+        <Route path="/subscriptions" element={<SubscriptionsPage />} />
+        <Route path="/tokens" element={<ApiTokensPage />} />
+      </Route>
+
+      {/* ================= USER ================= */}
+      <Route element={<UserLayout />}>
+        <Route path="/user-dashboard" element={<PremiumSubscriptions />} />
+        <Route path="/user-subscriptions" element={<UserSubscriptionsPage />} />
+      </Route>
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
+
+    </Routes>
+  );
+}
