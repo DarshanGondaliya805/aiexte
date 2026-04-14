@@ -16,6 +16,7 @@ import PremiumSubscriptions from "./components/userside/Dashboardpage";
 import UserSubscriptionsPage from "./components/userside/Subscriptionpage";
 import SignupPage from "./auth/Signup";
 import ForgotPassword from "./auth/Forgot";
+import ProfilePage from "./pages/Profilepage";
 
 
 // =========================
@@ -36,7 +37,7 @@ const AdminLayout = () => {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F4F7FB]">
+    <div className="flex h-screen overflow-hidden bg-gradient-to-br from-orange-50 via-white to-[#e6f0f6]">
       <Sidebar />
       <main className="flex-1 flex flex-col overflow-hidden">
         <Outlet />
@@ -64,7 +65,7 @@ const UserLayout = () => {
   }
 
   return (
-    <div className="flex h-screen bg-[#F9FAFB]">
+    <div className="flex h-screen bg-gradient-to-br from-orange-50 via-white to-[#e6f0f6]">
       <Sidebar />
       <main className="flex-1 overflow-auto p-6">
         <Outlet />
@@ -95,12 +96,15 @@ export default function App() {
         <Route path="/items" element={<ItemsPage />} />
         <Route path="/subscriptions" element={<SubscriptionsPage />} />
         <Route path="/tokens" element={<ApiTokensPage />} />
+        <Route path="/admin/profile" element={<ProfilePage />} />
       </Route>
 
       {/* ================= USER ================= */}
       <Route element={<UserLayout />}>
         <Route path="/user-dashboard" element={<PremiumSubscriptions />} />
         <Route path="/user-subscriptions" element={<UserSubscriptionsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+
       </Route>
 
       {/* Fallback */}
