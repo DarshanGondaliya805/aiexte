@@ -14,6 +14,8 @@ import Sidebar from "./components/common/Sidebar";
 // 👤 User Pages
 import PremiumSubscriptions from "./components/userside/Dashboardpage";
 import UserSubscriptionsPage from "./components/userside/Subscriptionpage";
+import SignupPage from "./auth/Signup";
+import ForgotPassword from "./auth/Forgot";
 
 
 // =========================
@@ -84,7 +86,8 @@ export default function App() {
 
       {/* Public */}
       <Route path="/login" element={<LoginPage />} />
-
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       {/* ================= ADMIN ================= */}
       <Route element={<AdminLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />

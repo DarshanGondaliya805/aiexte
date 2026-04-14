@@ -32,13 +32,13 @@ export default function LoginPage() {
       localStorage.setItem("role", "admin");
 
       navigate("/dashboard");
-    } 
+    }
     else if (email === "user@gmail.com" && password === "123456") {
       localStorage.setItem("isAuth", "true");
       localStorage.setItem("role", "user");
 
       navigate("/user-dashboard");
-    } 
+    }
     else {
       alert("Invalid credentials");
     }
@@ -118,7 +118,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-       
+
 
           {/* Button */}
           <motion.button
@@ -130,11 +130,18 @@ export default function LoginPage() {
             Sign In
           </motion.button>
         </form>
-
+        <div className="text-right text-sm mt-3">
+          <span
+            className="text-[#265D85] cursor-pointer hover:underline"
+            onClick={() => navigate("/forgot-password")}
+          >
+            Forgot Password?
+          </span>
+        </div>
         {/* Footer */}
         <p className="text-center text-sm text-gray-500 mt-6">
           Don’t have an account?{" "}
-          <span className="text-[#265D85] font-medium cursor-pointer hover:underline">
+          <span className="text-[#265D85] font-medium cursor-pointer hover:underline" onClick={() => navigate("/signup")}>
             Sign up
           </span>
         </p>
