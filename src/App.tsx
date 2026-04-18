@@ -12,14 +12,14 @@ import ApiTokensPage from "./pages/ApiTokensPage";
 import Sidebar from "./components/common/Sidebar";
 
 // 👤 User Pages
-import PremiumSubscriptions from "./components/userside/Dashboardpage";
-import UserSubscriptionsPage from "./components/userside/Subscriptionpage";
+import PremiumSubscriptions from "./pages/user/Dashboardpage";
+import UserSubscriptionsPage from "./pages/user/Subscriptionpage";
 import SignupPage from "./auth/Signup";
 import ForgotPassword from "./auth/Forgot";
 import ProfilePage from "./pages/Profilepage";
 import Planpage from "./pages/Addplantabel";
 import CartPage from "./pages/Cartpage";
-import UserPlansPage from "./pages/UserSubscriptionsPage";
+import UserPlansPage from "./pages/user/UserSubscriptionsPage";
 
 
 // =========================

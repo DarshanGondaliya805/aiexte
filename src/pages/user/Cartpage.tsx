@@ -1,4 +1,4 @@
-import { useCart } from "../components/cart/CartContext";
+import { useCart } from "../components/userside/cart/CartContext";
 
 declare global {
   interface Window {

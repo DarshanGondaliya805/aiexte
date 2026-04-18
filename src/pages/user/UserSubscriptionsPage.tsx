@@ -1,4 +1,4 @@
-import UserSubscriptionsTable from "../components/userside/UserSubscriptionsTable";
+import UserSubscriptionsTable from "../../components/userside/UserSubscriptionsTable";
 
 export default function UserPlansPage() {
   return (

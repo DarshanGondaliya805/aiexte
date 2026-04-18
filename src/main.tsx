@@ -5,7 +5,7 @@ import "./index.css";
 import App from "./App.tsx";
 
 // ✅ IMPORT THIS
-import { CartProvider } from "./components/cart/CartContext";
+import { CartProvider } from "./components/userside/cart/CartContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
