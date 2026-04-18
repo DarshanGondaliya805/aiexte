@@ -21,12 +21,14 @@ export default function Sidebar() {
       ? [
         { name: "Dashboard", icon: FaTachometerAlt, path: "/dashboard" },
         { name: "Users", icon: FaUsers, path: "/users" },
+        { name: "Plans", icon: FaBoxOpen, path: "/plans" },
         { name: "Item Master", icon: FaBoxOpen, path: "/items" },
         { name: "Subscriptions", icon: FaCreditCard, path: "/subscriptions" },
         { name: "API Tokens", icon: FaKey, path: "/tokens" },
       ]
       : [
         { name: "Dashboard", icon: FaTachometerAlt, path: "/user-dashboard" },
+        { name: "My Plans", icon: FaBoxOpen, path: "/myplans" },
         {
           name: "Subscriptions",
           icon: FaCreditCard,

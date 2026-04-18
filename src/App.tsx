@@ -17,6 +17,9 @@ import UserSubscriptionsPage from "./components/userside/Subscriptionpage";
 import SignupPage from "./auth/Signup";
 import ForgotPassword from "./auth/Forgot";
 import ProfilePage from "./pages/Profilepage";
+import Planpage from "./pages/Addplantabel";
+import CartPage from "./pages/Cartpage";
+import UserPlansPage from "./pages/UserSubscriptionsPage";
 
 
 // =========================
@@ -89,6 +92,7 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+
       {/* ================= ADMIN ================= */}
       <Route element={<AdminLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
@@ -96,6 +100,7 @@ export default function App() {
         <Route path="/items" element={<ItemsPage />} />
         <Route path="/subscriptions" element={<SubscriptionsPage />} />
         <Route path="/tokens" element={<ApiTokensPage />} />
+        <Route path="/plans" element={<Planpage />} />
         <Route path="/admin/profile" element={<ProfilePage />} />
       </Route>
 
@@ -104,6 +109,8 @@ export default function App() {
         <Route path="/user-dashboard" element={<PremiumSubscriptions />} />
         <Route path="/user-subscriptions" element={<UserSubscriptionsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/myplans" element={<UserPlansPage />} />
 
       </Route>
 
