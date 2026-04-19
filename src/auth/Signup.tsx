@@ -7,13 +7,16 @@ import {
   FaEnvelope,
   FaLock,
   FaUser,
+  FaPhone,
 } from "react-icons/fa";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,15 +24,49 @@ export default function SignupPage() {
     if (isAuth) navigate("/dashboard");
   }, []);
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 👉 Demo save (replace with API)
-    localStorage.setItem("user", JSON.stringify({ name, email }));
-    localStorage.setItem("isAuth", "true");
-    localStorage.setItem("role", "user");
+    try {
+      const res = await fetch(
+        "https://ean-unplaced-shanna.ngrok-free.dev/api/auth/signup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            password,
+          }),
+        }
+      );
 
-    navigate("/user-dashboard");
+      const data = await res.json();
+
+      if (res.ok) {
+        // ✅ Save auth
+        localStorage.setItem("isAuth", "true");
+        localStorage.setItem("role", "user");
+
+        // Optional: token
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+        }
+
+        // Optional: save user
+        localStorage.setItem("user", JSON.stringify(data.user || { name, email }));
+
+        navigate("/user-dashboard");
+      } else {
+        alert(data.message || "Signup failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error or API not reachable");
+    }
   };
 
   return (
@@ -42,7 +79,7 @@ export default function SignupPage() {
       <motion.div
         initial={{ y: 60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="relative z-10 w-full max-w-md bg-white/80 backdrop-blur-xl shadow-2xl rounded-2xl p-8 shadow-sm"
+        className="relative z-10 w-full max-w-md bg-white/80 backdrop-blur-xl shadow-2xl rounded-2xl p-8"
       >
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-[#265D85]">
@@ -58,7 +95,7 @@ export default function SignupPage() {
             <input
               type="text"
               placeholder="Full Name"
-              className="w-full pl-10 py-3 shadow-sm rounded-lg"
+              className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -71,9 +108,22 @@ export default function SignupPage() {
             <input
               type="email"
               placeholder="Email"
-              className="w-full pl-10 py-3 shadow-sm rounded-lg"
+              className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          {/* Phone */}
+          <div className="relative">
+            <FaPhone className="absolute left-3 top-4 text-gray-400 text-sm" />
+            <input
+              type="tel"
+              placeholder="Phone Number"
+              className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               required
             />
           </div>
@@ -84,13 +134,13 @@ export default function SignupPage() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
-              className="w-full pl-10 pr-10 py-3 shadow-sm rounded-lg"
+              className="w-full pl-10 pr-10 py-3 shadow-sm rounded-lg border border-gray-200"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
             <div
-              className="absolute right-3 top-4 cursor-pointer"
+              className="absolute right-3 top-4 cursor-pointer text-gray-400"
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <FaEyeSlash /> : <FaEye />}

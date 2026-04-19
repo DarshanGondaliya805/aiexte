@@ -23,24 +23,50 @@ export default function LoginPage() {
     }
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 🔥 DEMO USERS (replace with API later)
-    if (email === "admin@gmail.com" && password === "123456") {
-      localStorage.setItem("isAuth", "true");
-      localStorage.setItem("role", "admin");
+    try {
+      const isAdmin = email === "admin@example.com";
 
-      navigate("/dashboard");
-    }
-    else if (email === "user@gmail.com" && password === "123456") {
-      localStorage.setItem("isAuth", "true");
-      localStorage.setItem("role", "user");
+      const url = isAdmin
+        ? "https://ean-unplaced-shanna.ngrok-free.dev/api/auth/admin/login"
+        : "https://ean-unplaced-shanna.ngrok-free.dev/api/auth/login";
 
-      navigate("/user-dashboard");
-    }
-    else {
-      alert("Invalid credentials");
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      console.log("LOGIN RESPONSE:", data); // 🔥 DEBUG
+
+      if (res.ok) {
+        const token = data?.data?.token;
+
+        if (!token) {
+          alert("Token not found");
+          return;
+        }
+
+        localStorage.setItem("token", token);
+        localStorage.setItem("isAuth", "true");
+        localStorage.setItem("role", isAdmin ? "admin" : "user");
+
+        // optional
+        localStorage.setItem("user", JSON.stringify(data.data.user));
+
+        navigate(isAdmin ? "/dashboard" : "/user-dashboard");
+      } else {
+        alert(data.message || "Login failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error or API not reachable");
     }
   };
 

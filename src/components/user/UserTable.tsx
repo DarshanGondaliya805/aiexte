@@ -2,170 +2,150 @@ import {
   FaEdit,
   FaTrash,
   FaUserCircle,
-  FaBuilding,
-  FaEnvelope,
 } from "react-icons/fa";
-import { useState } from "react";
-
-interface User {
-  id: number;
-  company: string;
-  name: string;
-  email: string;
-  role: string;
-  status: "Active" | "Inactive";
-  created: string;
-  lastLogin: string;
-}
-
-const initialUsers: User[] = [
-  {
-    id: 1,
-    company: "Google",
-    name: "John Doe",
-    email: "john@example.com",
-    role: "Admin",
-    status: "Active",
-    created: "12 Mar 2024",
-    lastLogin: "10 Apr 2026",
-  },
-  {
-    id: 2,
-    company: "Meta",
-    name: "Jane Smith",
-    email: "jane@example.com",
-    role: "Editor",
-    status: "Inactive",
-    created: "05 Jan 2024",
-    lastLogin: "02 Apr 2026",
-  },
-  {
-    id: 3,
-    company: "Amazon",
-    name: "Robert Fox",
-    email: "robert@example.com",
-    role: "User",
-    status: "Active",
-    created: "20 Feb 2024",
-    lastLogin: "12 Apr 2026",
-  },
-];
+import { useEffect, useState } from "react";
+import {
+  fetchUsers,
+  deleteUserApi,
+  type UserApiResponse,
+} from "../../data/userService";
+import EditUserModal from "./EditUserModal";
 
 export default function UserTable() {
-  const [users, setUsers] = useState(initialUsers);
+  const [users, setUsers] = useState<UserApiResponse[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
 
-  const toggleStatus = (id: number) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === id
-          ? { ...u, status: u.status === "Active" ? "Inactive" : "Active" }
-          : u
-      )
-    );
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+
+  const loadUsers = async () => {
+    try {
+      setLoading(true);
+
+      const res = await fetchUsers({
+        search: "",
+        page,
+        limit: 10,
+        sort: "DESC",
+      });
+
+      const data =
+        res?.data?.users || res?.data || res?.users || [];
+
+      setUsers(data);
+    } catch (err) {
+      console.error(err);
+      setUsers([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const deleteUser = (id: number) => {
-    setUsers((prev) => prev.filter((u) => u.id !== id));
+  useEffect(() => {
+    loadUsers();
+  }, [page]);
+
+  // 🔥 DELETE WITH CONFIRM
+  const deleteUser = async (id: number) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this user?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      await deleteUserApi(id);
+
+      setUsers((prev) => prev.filter((u) => u.id !== id));
+
+      alert("User deleted successfully ✅");
+    } catch (err: any) {
+      alert(err.message);
+    }
   };
 
   return (
-    <div className="w-full h-full bg-white rounded-2xl shadow  overflow-hidden flex flex-col">
+    <div className="w-full bg-white rounded-2xl shadow overflow-hidden flex flex-col">
 
       {/* HEADER */}
-      <div className="px-6 py-4 border-b border-gray-400 font-semibold text-gray-800">
+      <div className="px-6 py-4 border-b border-gray-200 font-semibold text-gray-800">
         User Management
       </div>
 
-      {/* SCROLL AREA */}
-      <div className="flex-1 overflow-auto">
+      {/* LOADING */}
+      {loading && (
+        <div className="p-6 text-center text-gray-500">
+          Loading users...
+        </div>
+      )}
 
-        {/* FORCE WIDTH */}
-        <div className="min-w-[1450px]">
+      {/* TABLE */}
+      {!loading && (
+        <div className="flex-1 overflow-auto">
 
           {/* TABLE HEADER */}
-          <div className="grid grid-cols-[180px_220px_260px_140px_160px_160px_140px_200px]
-                          bg-gray-50 text-gray-500 text-xs uppercase tracking-wider
-                          sticky top-0 z-10 border-b font-medium whitespace-nowrap border-gray-200">
-
-            <div className="px-6 py-3 whitespace-nowrap">Company</div>
-            <div className="px-6 py-3 whitespace-nowrap">User</div>
-            <div className="px-6 py-3 whitespace-nowrap">Email</div>
-            <div className="px-6 py-3 whitespace-nowrap">Role</div>
-            <div className="px-6 py-3 whitespace-nowrap">Created</div>
-            <div className="px-6 py-3 whitespace-nowrap">Last Login</div>
-            <div className="px-6 py-3 whitespace-nowrap">Status</div>
-            <div className="px-6 py-3  whitespace-nowrap">Actions</div>
+          <div className="grid grid-cols-[260px_150px_150px_120px_150px] bg-gray-50 text-xs uppercase text-gray-500 font-medium border-b border-gray-200">
+            <div className="px-6 py-3">User</div>
+            <div className="px-6 py-3">Role</div>
+            <div className="px-6 py-3">Phone</div>
+            <div className="px-6 py-3">Status</div>
+            <div className="px-6 py-3 text-right">Actions</div>
           </div>
 
           {/* TABLE BODY */}
           {users.map((user) => (
             <div
               key={user.id}
-              className="grid grid-cols-[180px_220px_260px_140px_160px_160px_140px_200px]
-                         items-center border-b border-gray-200 hover:bg-gray-50 transition"
+              className="grid grid-cols-[260px_150px_150px_120px_150px] items-center border-b border-gray-200 hover:bg-gray-50 transition"
             >
-              
-              {/* COMPANY */}
-              <div className="px-6 py-4 flex items-center gap-2 whitespace-nowrap">
-                <FaBuilding className="text-gray-400" />
-                <span className="font-medium text-gray-800">
-                  {user.company}
-                </span>
-              </div>
-
               {/* USER */}
-              <div className="px-6 py-4 flex items-center gap-3 whitespace-nowrap">
+              <div className="px-6 py-4 flex items-center gap-3">
                 <FaUserCircle className="text-2xl text-gray-400" />
-                <span className="font-medium">{user.name}</span>
-              </div>
-
-              {/* EMAIL */}
-              <div className="px-6 py-4 flex items-center gap-2 text-gray-500 whitespace-nowrap">
-                <FaEnvelope className="text-xs" />
-                {user.email}
+                <div>
+                  <div className="font-medium text-gray-800">
+                    {user.name}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {user.email}
+                  </div>
+                </div>
               </div>
 
               {/* ROLE */}
-              <div className="px-6 py-4 whitespace-nowrap">
-                <span className="px-3 py-1 text-xs rounded-full bg-indigo-50 text-indigo-600 font-medium">
+              <div className="px-6 py-4">
+                <span className="px-3 py-1 text-xs font-bold rounded-full bg-indigo-100 text-indigo-600">
                   {user.role}
                 </span>
               </div>
 
-              {/* CREATED */}
-              <div className="px-6 py-4 text-gray-500 whitespace-nowrap">
-                {user.created}
-              </div>
-
-              {/* LAST LOGIN */}
-              <div className="px-6 py-4 text-gray-500 whitespace-nowrap">
-                {user.lastLogin}
+              {/* PHONE */}
+              <div className="px-6 py-4 text-gray-600">
+                {user.phone || "-"}
               </div>
 
               {/* STATUS */}
-              <div className="px-6 py-4 whitespace-nowrap">
+              <div className="px-6 py-4">
                 <span
                   className={`px-3 py-1 text-xs rounded-full font-medium ${
-                    user.status === "Active"
+                    user.isActive
                       ? "bg-green-100 text-green-600"
                       : "bg-red-100 text-red-500"
                   }`}
                 >
-                  {user.status}
+                  {user.isActive ? "Active" : "Inactive"}
                 </span>
               </div>
 
               {/* ACTIONS */}
-              <div className="px-6 py-4 flex justify-end items-center gap-2 whitespace-nowrap">
-                
+              <div className="px-6 py-4 flex justify-end gap-2">
                 <button
-                  onClick={() => toggleStatus(user.id)}
-                  className="text-xs px-3 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                  onClick={() => {
+                    setSelectedUser(user);
+                    setShowEditModal(true);
+                  }}
+                  className="p-2 rounded-lg hover:bg-gray-100"
                 >
-                  {user.status === "Active" ? "Deactivate" : "Activate"}
-                </button>
-
-                <button className="p-2 rounded-lg hover:bg-gray-100">
                   <FaEdit />
                 </button>
 
@@ -175,12 +155,48 @@ export default function UserTable() {
                 >
                   <FaTrash />
                 </button>
-
               </div>
             </div>
           ))}
+
+          {/* EMPTY */}
+          {users.length === 0 && (
+            <div className="p-6 text-center text-gray-400">
+              No users found
+            </div>
+          )}
         </div>
+      )}
+
+      {/* PAGINATION */}
+      <div className="p-4 flex justify-end items-center gap-3 border-t border-gray-200">
+        <button
+          onClick={() => setPage((p) => Math.max(p - 1, 1))}
+          className="px-3 py-1 border rounded"
+        >
+          Prev
+        </button>
+
+        <span className="text-sm">Page {page}</span>
+
+        <button
+          onClick={() => setPage((p) => p + 1)}
+          className="px-3 py-1 border rounded"
+        >
+          Next
+        </button>
       </div>
+
+      {/* EDIT MODAL */}
+      {showEditModal && (
+        <EditUserModal
+          user={selectedUser}
+          onClose={() => {
+            setShowEditModal(false);
+            loadUsers();
+          }}
+        />
+      )}
     </div>
   );
 }

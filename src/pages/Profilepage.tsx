@@ -12,57 +12,109 @@ import {
 } from "react-icons/fa";
 import { getProfile, updateProfile, uploadAvatar } from "../data/userService";
 import type { User } from "../data/user";
-
+import { useNavigate } from "react-router-dom";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [loading, setLoading] = useState(false);
-  const fetchUser = async () => {
-    setLoading(true);
-    const data = await getProfile();
-    setUser(data);
-    setLoading(false);
+
+  const navigate = useNavigate();
+
+  // ✅ COMMON RESPONSE HANDLER (VERY IMPORTANT)
+  const extractUser = (res: any) => {
+    return res?.data || res?.user || res;
   };
-  // ✅ Load profile (mock now, API later)
+
+  // ✅ Fetch Profile
+  const fetchUser = async () => {
+    try {
+      setLoading(true);
+
+      const res = await getProfile();
+      const userData = extractUser(res);
+
+      setUser(userData);
+
+      // Save role globally
+      if (userData?.role) {
+        localStorage.setItem("role", userData.role);
+      }
+    } catch (err) {
+      console.error("Profile fetch error:", err);
+
+      alert("Session expired. Please login again.");
+      localStorage.clear();
+      navigate("/login");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUser();
   }, []);
 
-
-
-  // ✅ Handle change
+  // ✅ Handle input change
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!user) return;
-    setUser({ ...user, [e.target.name]: e.target.value });
+
+    setUser({
+      ...user,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  // ✅ Save (API-ready)
+  // ✅ Save profile
   const handleSave = async () => {
     if (!user) return;
 
-    setLoading(true);
-    const updated = await updateProfile(user);
-    setUser(updated);
-    setEditMode(false);
-    setLoading(false);
+    try {
+      setLoading(true);
+
+      const res = await updateProfile(user);
+      const updatedUser = extractUser(res);
+
+      setUser(updatedUser);
+      setEditMode(false);
+    } catch (err) {
+      console.error("Update error:", err);
+      alert("Failed to update profile");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // ✅ Upload image
+  // ✅ Upload avatar
   const handleImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!user) return;
 
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const url = await uploadAvatar(file);
-    setUser({ ...user, photo: url });
+    try {
+      setLoading(true);
+
+      const url = await uploadAvatar(file);
+
+      setUser({
+        ...user,
+        photo: url,
+      });
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Image upload failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (loading || !user) {
+  // ⏳ Loading
+  if (loading && !user) {
     return <div className="text-center py-20">Loading...</div>;
   }
+
+  if (!user) return null;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-[#e6f0f6] px-4">
@@ -73,7 +125,9 @@ export default function ProfilePage() {
       >
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-[#265D85]">My Profile</h2>
+          <h2 className="text-2xl font-bold text-[#265D85]">
+            My Profile
+          </h2>
 
           {editMode ? (
             <button
@@ -91,6 +145,13 @@ export default function ProfilePage() {
             </button>
           )}
         </div>
+
+        {/* Admin Badge */}
+        {user.role === "admin" && (
+          <div className="mb-4 p-3 bg-orange-100 text-orange-700 rounded-lg text-sm text-center">
+            👑 Admin Account – Full access enabled
+          </div>
+        )}
 
         {/* Avatar */}
         <div className="flex justify-center mb-6">
@@ -114,17 +175,56 @@ export default function ProfilePage() {
 
         {/* Form */}
         <div className="grid md:grid-cols-2 gap-5">
-          <Input icon={<FaUser />} name="name" value={user.name} onChange={handleChange} disabled={!editMode} placeholder="Full Name" />
-          <Input icon={<FaEnvelope />} name="email" value={user.email} onChange={handleChange} disabled={!editMode} placeholder="Email" />
-          <Input icon={<FaPhone />} name="phone" value={user.phone} onChange={handleChange} disabled={!editMode} placeholder="Phone" />
-          <Input icon={<FaBuilding />} name="companyName" value={user.companyName || ""} onChange={handleChange} disabled={!editMode} placeholder="Company Name" />
-          <Input icon={<FaGlobe />} name="companyUrl" value={user.companyUrl || ""} onChange={handleChange} disabled={!editMode} placeholder="Company URL" />
+          <Input
+            icon={<FaUser />}
+            name="name"
+            value={user.name || ""}
+            onChange={handleChange}
+            disabled={!editMode}
+            placeholder="Full Name"
+          />
+
+          <Input
+            icon={<FaEnvelope />}
+            name="email"
+            value={user.email || ""}
+            onChange={handleChange}
+            disabled={!editMode}
+            placeholder="Email"
+          />
+
+          <Input
+            icon={<FaPhone />}
+            name="phone"
+            value={user.phone || ""}
+            onChange={handleChange}
+            disabled={!editMode}
+            placeholder="Phone"
+          />
+
+          <Input
+            icon={<FaBuilding />}
+            name="companyName"
+            value={user.companyName || ""}
+            onChange={handleChange}
+            disabled={!editMode}
+            placeholder="Company Name"
+          />
+
+          <Input
+            icon={<FaGlobe />}
+            name="companyUrl"
+            value={user.companyUrl || ""}
+            onChange={handleChange}
+            disabled={!editMode}
+            placeholder="Company URL"
+          />
 
           {/* Role */}
           <div className="relative">
             <FaUser className="absolute left-3 top-4 text-gray-400" />
             <input
-              value={user.role}
+              value={user.role || ""}
               disabled
               className="w-full pl-10 py-3 bg-gray-100 rounded-lg"
             />
@@ -135,10 +235,13 @@ export default function ProfilePage() {
   );
 }
 
-// ✅ Reusable Input (clean code)
+// ✅ Reusable Input
 const Input = ({ icon, ...props }: any) => (
   <div className="relative">
     <div className="absolute left-3 top-4 text-gray-400">{icon}</div>
-    <input {...props} className="w-full pl-10 py-3 shadow-sm rounded-lg" />
+    <input
+      {...props}
+      className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
+    />
   </div>
 );

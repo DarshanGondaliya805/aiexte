@@ -18,8 +18,8 @@ import SignupPage from "./auth/Signup";
 import ForgotPassword from "./auth/Forgot";
 import ProfilePage from "./pages/Profilepage";
 import Planpage from "./pages/Addplantabel";
-import CartPage from "./pages/Cartpage";
 import UserPlansPage from "./pages/user/UserSubscriptionsPage";
+import CartPage from "./pages/user/Cartpage";
 
 
 // =========================
