@@ -1,94 +1,153 @@
-export const createPlan = async (data: any) => {
-  try {
-    const res = await fetch(
-      `${BASE_URL}/plans/admin`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // add token if needed
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(data),
-      }
-    );
+import { api } from "../api/apiClient";
 
-    if (!res.ok) {
-      throw new Error("Failed to create plan");
-    }
+export type PlanStatus = "active" | "inactive" | string;
 
-    return await res.json();
-  } catch (error) {
-    console.error("Create Plan Error:", error);
-    throw error;
-  }
+export type Plan = {
+  id: number | string;
+  title: string;
+  subtitle: string;
+  description: string;
+  offerText: string;
+  category: string;
+  price: number;
+  duration: number;
+  status: PlanStatus;
+  createdAt?: string;
 };
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-export const getPlans = async (payload: {
+export type PlanCreatePayload = Omit<Plan, "id" | "createdAt">;
+
+export type PlanListPayload = {
   search: string;
   page: number;
   limit: number;
-  sort: string;
-}) => {
-  const token = localStorage.getItem("token"); // 👈 important
-
-  const res = await fetch(`${BASE_URL}/plans/admin/all`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`, // ✅ REQUIRED
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || "Failed to fetch plans");
-  }
-
-  return res.json();
+  sort: "ASC" | "DESC";
 };
 
-
-export const deletePlan = async (id: number) => {
-  const token = localStorage.getItem("token");
-
-  const res = await fetch(`${BASE_URL}/plans/admin/${id}`, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`, // 🔐 required
-    },
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || "Failed to delete plan");
-  }
-
-  return res.json();
+export type PlanListResponse = {
+  plans: Plan[];
+  total: number;
+  page: number;
+  limit: number;
 };
 
-export const updatePlan = async (id: number, data: any) => {
-  const token = localStorage.getItem("token");
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 
-  const res = await fetch(
-    `${BASE_URL}/plans/admin/${id}`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(data),
-    }
-  );
+const mockPlans: Plan[] = [
+  {
+    id: 1,
+    title: "AiX Idea",
+    subtitle: "Idea stage plan",
+    description: "Recorded Video",
+    offerText: "Basic plan for beginners",
+    category: "online",
+    price: 86,
+    duration: 30,
+    status: "active",
+    createdAt: "18-04-2026 06:00 PM",
+  },
+  {
+    id: 2,
+    title: "AiX Starter",
+    subtitle: "Beginner-friendly plan",
+    description: "Get Started with AI",
+    offerText: "Live training included",
+    category: "online",
+    price: 886,
+    duration: 45,
+    status: "active",
+    createdAt: "18-04-2026 06:05 PM",
+  },
+  {
+    id: 3,
+    title: "AiX Ready",
+    subtitle: "Implementation focused",
+    description: "Level Up: Implement AI",
+    offerText: "Most Popular plan",
+    category: "online",
+    price: 1986,
+    duration: 60,
+    status: "active",
+    createdAt: "18-04-2026 06:10 PM",
+  },
+];
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || "Failed to update plan");
+export const createPlan = async (payload: PlanCreatePayload): Promise<Plan> => {
+  if (USE_MOCK) {
+    return {
+      id: Date.now(),
+      createdAt: new Date().toLocaleString(),
+      ...payload,
+    };
   }
 
-  return res.json();
+  return api.post<Plan>("/plans/admin", payload);
+};
+
+export const listPlans = async (
+  payload: PlanListPayload
+): Promise<PlanListResponse> => {
+  if (USE_MOCK) {
+    const filtered = mockPlans.filter((plan) => {
+      const q = payload.search.toLowerCase();
+      return (
+        plan.title.toLowerCase().includes(q) ||
+        plan.subtitle.toLowerCase().includes(q) ||
+        plan.description.toLowerCase().includes(q) ||
+        plan.offerText.toLowerCase().includes(q) ||
+        plan.category.toLowerCase().includes(q) ||
+        plan.status.toLowerCase().includes(q) ||
+        String(plan.price).includes(q)
+      );
+    });
+
+    const sorted = filtered.sort((a, b) =>
+      payload.sort === "ASC" ? a.price - b.price : b.price - a.price
+    );
+
+    const start = (payload.page - 1) * payload.limit;
+    const pageItems = sorted.slice(start, start + payload.limit);
+
+    return {
+      plans: pageItems,
+      total: sorted.length,
+      page: payload.page,
+      limit: payload.limit,
+    };
+  }
+
+  const response = await api.post<unknown>("/plans/admin/all", payload);
+  const data = Array.isArray(response)
+    ? response
+    : (response as any).data ?? (response as any).plans ?? [];
+
+  return {
+    plans: data as Plan[],
+    total: typeof (response as any).total === "number" ? (response as any).total : data.length,
+    page: typeof (response as any).page === "number" ? (response as any).page : payload.page,
+    limit: typeof (response as any).limit === "number" ? (response as any).limit : payload.limit,
+  };
+};
+
+export const updatePlan = async (
+  id: number | string,
+  payload: PlanCreatePayload
+): Promise<Plan> => {
+  if (USE_MOCK) {
+    return {
+      id,
+      createdAt: new Date().toLocaleString(),
+      ...payload,
+    };
+  }
+
+  return api.put<Plan>(`/plans/admin/${id}`, payload);
+};
+
+export const deletePlan = async (id: number | string): Promise<void> => {
+  if (USE_MOCK) {
+    return;
+  }
+
+  await api.delete<void>(`/plans/admin/${id}`);
 };

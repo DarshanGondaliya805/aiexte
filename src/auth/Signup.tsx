@@ -7,8 +7,8 @@ import {
   FaEnvelope,
   FaLock,
   FaUser,
-  FaPhone,
 } from "react-icons/fa";
+import { signup as signupUser } from "../data/authService";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -16,7 +16,7 @@ export default function SignupPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -26,51 +26,24 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
-      const res = await fetch(
-        "https://ean-unplaced-shanna.ngrok-free.dev/api/auth/signup",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            phone,
-            password,
-          }),
-        }
-      );
-
-      const data = await res.json();
-
-      if (res.ok) {
-        // ✅ Save auth
-        localStorage.setItem("isAuth", "true");
-        localStorage.setItem("role", "user");
-
-        // Optional: token
-        if (data.token) {
-          localStorage.setItem("token", data.token);
-        }
-
-        // Optional: save user
-        localStorage.setItem("user", JSON.stringify(data.user || { name, email }));
-
-        navigate("/user-dashboard");
-      } else {
-        alert(data.message || "Signup failed");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Server error or API not reachable");
+      const auth = await signupUser({ name, email, phone, password });
+      localStorage.setItem("isAuth", "true");
+      const role = auth.role || "user";
+      localStorage.setItem("role", role);
+      navigate("/user-dashboard");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Signup failed";
+      alert(message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-[#e6f0f6] px-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-orange-50 via-white to-[#e6f0f6] px-4 relative overflow-hidden">
       
       {/* Background */}
       <motion.div className="absolute w-[500px] h-[500px] bg-orange-500/20 blur-3xl rounded-full top-[-100px] left-[-100px]" />
@@ -95,7 +68,7 @@ export default function SignupPage() {
             <input
               type="text"
               placeholder="Full Name"
-              className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
+              className="w-full pl-10 py-3 shadow-sm rounded-lg"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -108,7 +81,7 @@ export default function SignupPage() {
             <input
               type="email"
               placeholder="Email"
-              className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
+              className="w-full pl-10 py-3 shadow-sm rounded-lg"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -117,11 +90,11 @@ export default function SignupPage() {
 
           {/* Phone */}
           <div className="relative">
-            <FaPhone className="absolute left-3 top-4 text-gray-400 text-sm" />
+            <FaEnvelope className="absolute left-3 top-4 text-gray-400 text-sm" />
             <input
               type="tel"
               placeholder="Phone Number"
-              className="w-full pl-10 py-3 shadow-sm rounded-lg border border-gray-200"
+              className="w-full pl-10 py-3 shadow-sm rounded-lg"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
@@ -134,13 +107,13 @@ export default function SignupPage() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
-              className="w-full pl-10 pr-10 py-3 shadow-sm rounded-lg border border-gray-200"
+              className="w-full pl-10 pr-10 py-3 shadow-sm rounded-lg"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
             <div
-              className="absolute right-3 top-4 cursor-pointer text-gray-400"
+              className="absolute right-3 top-4 cursor-pointer"
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -151,9 +124,10 @@ export default function SignupPage() {
           <motion.button
             whileHover={{ scale: 1.03 }}
             type="submit"
-            className="w-full py-3 bg-gradient-to-r from-orange-400 to-[#265D85] text-white rounded-lg"
+            disabled={loading}
+            className="w-full py-3 bg-linear-to-r from-orange-400 to-[#265D85] text-white rounded-lg disabled:opacity-70"
           >
-            Sign Up
+            {loading ? "Signing Up..." : "Sign Up"}
           </motion.button>
         </form>
 

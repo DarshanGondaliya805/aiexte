@@ -1,7 +1,7 @@
 export const BASE_URL = import.meta.env.VITE_API_URL;
 
 // 🔑 Get token
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("authToken");
 
 // 🔥 COMMON FETCH WRAPPER
 export const fetchWithAuth = async (url: string, options: any = {}) => {

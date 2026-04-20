@@ -101,7 +101,7 @@ export default function App() {
         <Route path="/subscriptions" element={<SubscriptionsPage />} />
         <Route path="/tokens" element={<ApiTokensPage />} />
         <Route path="/plans" element={<Planpage />} />
-        <Route path="/admin/profile" element={<ProfilePage />} />
+        {/* <Route path="/admin/profile" element={<ProfilePage />}  */}
       </Route>
 
       {/* ================= USER ================= */}

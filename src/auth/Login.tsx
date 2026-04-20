@@ -2,11 +2,12 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash, FaEnvelope, FaLock } from "react-icons/fa";
-
+import { login as loginUser } from "../data/authService";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   // ✅ Auto redirect based on role
@@ -25,53 +26,26 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
-      const isAdmin = email === "admin@example.com";
+      const auth = await loginUser({ email, password });
 
-      const url = isAdmin
-        ? "https://ean-unplaced-shanna.ngrok-free.dev/api/auth/admin/login"
-        : "https://ean-unplaced-shanna.ngrok-free.dev/api/auth/login";
+      localStorage.setItem("isAuth", "true");
+      const role = auth.role || (email === "admin@example.com" ? "admin" : "user");
+      localStorage.setItem("role", role);
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-
-      console.log("LOGIN RESPONSE:", data); // 🔥 DEBUG
-
-      if (res.ok) {
-        const token = data?.data?.token;
-
-        if (!token) {
-          alert("Token not found");
-          return;
-        }
-
-        localStorage.setItem("token", token);
-        localStorage.setItem("isAuth", "true");
-        localStorage.setItem("role", isAdmin ? "admin" : "user");
-
-        // optional
-        localStorage.setItem("user", JSON.stringify(data.data.user));
-
-        navigate(isAdmin ? "/dashboard" : "/user-dashboard");
-      } else {
-        alert(data.message || "Login failed");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Server error or API not reachable");
+      navigate(role === "admin" ? "/dashboard" : "/user-dashboard");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Invalid credentials";
+      alert(message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-white to-[#e6f0f6] px-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-orange-50 via-white to-[#e6f0f6] px-4 relative overflow-hidden">
 
       {/* Background Glow */}
       <motion.div
@@ -151,9 +125,10 @@ export default function LoginPage() {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             type="submit"
-            className="w-full py-3 rounded-lg bg-gradient-to-r from-orange-400 to-[#265D85] text-white font-semibold shadow-md hover:shadow-lg transition"
+            disabled={loading}
+            className="w-full py-3 rounded-lg bg-linear-to-r from-orange-400 to-[#265D85] text-white font-semibold shadow-md hover:shadow-lg transition disabled:opacity-70"
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </motion.button>
         </form>
         <div className="text-right text-sm mt-3">

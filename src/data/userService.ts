@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 const BASE_URL = import.meta.env.VITE_API_URL;
 // 🔑 Get token
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("authToken");
 
 // 🔥 COMMON FETCH WRAPPER (BEST PRACTICE)
 const fetchWithAuth = async (url: string, options: any = {}) => {
@@ -72,28 +72,20 @@ export const uploadAvatar = async (file: File) => {
 
 
 
-export interface UserApiResponse {
-  isActive: any;
-  phone: ReactNode;
-  id: number;
-  company: string;
-  name: string;
-  email: string;
-  role: string;
-  status: "Active" | "Inactive";
-  created: string;
-  lastLogin: string;
-}
+import { api } from "../api/apiClient";
 
+// ✅ CLEAN INTERFACE (single definition)
 export interface UserApiResponse {
   id: number;
   company: string;
   name: string;
   email: string;
   role: string;
-  status: "Active" | "Inactive";
-  created: string;
-  lastLogin: string;
+  phone?: string;
+  isActive?: boolean;
+  status?: "Active" | "Inactive";
+  created?: string;
+  lastLogin?: string;
 }
 
 // ✅ FETCH USERS
@@ -103,13 +95,10 @@ export const fetchUsers = async (payload: {
   limit: number;
   sort: string;
 }) => {
-  return fetchWithAuth("/auth/admin/users", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  return api.post<{ users: UserApiResponse[] }>(
+    "/auth/admin/users",
+    payload
+  );
 };
 
 // ✅ CREATE USER
@@ -119,13 +108,7 @@ export const createUser = async (payload: {
   phone: string;
   password: string;
 }) => {
-  return fetchWithAuth("/auth/admin/users/create", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  return api.post("/auth/admin/users/create", payload);
 };
 
 // ✅ UPDATE USER
@@ -140,18 +123,10 @@ export const updateUser = async (
     isActive: boolean;
   }
 ) => {
-  return fetchWithAuth(`/auth/admin/users/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  return api.put(`/auth/admin/users/${id}`, payload);
 };
 
 // ✅ DELETE USER
 export const deleteUserApi = async (id: number) => {
-  return fetchWithAuth(`/auth/admin/users/${id}`, {
-    method: "DELETE",
-  });
+  return api.delete(`/auth/admin/users/${id}`);
 };
