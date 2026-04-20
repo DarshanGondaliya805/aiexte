@@ -6,7 +6,9 @@ import {
   FaCreditCard,
   FaKey,
   FaSignOutAlt,
+  FaVideo,
 } from "react-icons/fa";
+import { MdMeetingRoom } from "react-icons/md";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export default function Sidebar() {
@@ -22,9 +24,11 @@ export default function Sidebar() {
         { name: "Dashboard", icon: FaTachometerAlt, path: "/dashboard" },
         { name: "Users", icon: FaUsers, path: "/users" },
         { name: "Plans", icon: FaBoxOpen, path: "/plans" },
-        { name: "Item Master", icon: FaBoxOpen, path: "/items" },
+        { name: "Videos", icon: FaVideo, path: "/videos" },
+        // { name: "Item Master", icon: FaBoxOpen, path: "/items" },
         { name: "Subscriptions", icon: FaCreditCard, path: "/subscriptions" },
         { name: "API Tokens", icon: FaKey, path: "/tokens" },
+        { name: "Meetings", icon: MdMeetingRoom, path: "/meetings" },
       ]
       : [
         { name: "Dashboard", icon: FaTachometerAlt, path: "/user-dashboard" },
