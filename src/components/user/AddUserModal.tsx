@@ -7,6 +7,7 @@ import {
   FaEnvelope,
   FaLock,
   FaPhone,
+  FaUserShield,
 } from "react-icons/fa";
 import { useState } from "react";
 import { createUser } from "../../data/userService";
@@ -21,6 +22,7 @@ export default function AddUserModal({
     email: "",
     phone: "",
     password: "",
+    role: "user", // ✅ default role
   });
 
   const [loading, setLoading] = useState(false);
@@ -35,12 +37,20 @@ export default function AddUserModal({
       setLoading(true);
       setError("");
 
+      // 🔥 basic validation
+      if (!form.name || !form.email || !form.password) {
+        return setError("Please fill all required fields");
+      }
+
       await createUser(form);
 
       onClose();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
+    } 
+      catch (err: any) {
+        console.error("FULL ERROR:", err);
+        setError(err.message);
+      }
+     finally {
       setLoading(false);
     }
   };
@@ -84,6 +94,18 @@ export default function AddUserModal({
           <InputField icon={FaPhone} name="phone" placeholder="Phone Number" onChange={handleChange} />
           <InputField icon={FaLock} name="password" type="password" placeholder="Password" onChange={handleChange} />
 
+          {/* 🔥 ROLE DROPDOWN */}
+          <SelectField
+            icon={FaUserShield}
+            name="role"
+            value={form.role}
+            onChange={handleChange}
+            options={[
+              { label: "User", value: "user" },
+              { label: "Admin", value: "admin" },
+            ]}
+          />
+
         </div>
 
         {/* FOOTER */}
@@ -110,7 +132,8 @@ export default function AddUserModal({
   );
 }
 
-// 🔥 Input Component
+
+
 const InputField = ({ icon: Icon, ...props }: any) => {
   return (
     <div className="relative group">
@@ -123,6 +146,29 @@ const InputField = ({ icon: Icon, ...props }: any) => {
         className={`w-full ${Icon ? "pl-10" : "pl-4"} pr-3 py-3 rounded-xl border border-gray-200 
         focus:ring-2 focus:ring-[#265D85]/40 focus:border-[#265D85] outline-none transition shadow-sm`}
       />
+    </div>
+  );
+};
+
+
+const SelectField = ({ icon: Icon, options, ...props }: any) => {
+  return (
+    <div className="relative group">
+      {Icon && (
+        <Icon className="absolute left-3 top-4 text-gray-400 text-sm group-focus-within:text-[#265D85]" />
+      )}
+
+      <select
+        {...props}
+        className={`w-full ${Icon ? "pl-10" : "pl-4"} pr-3 py-3 rounded-xl border border-gray-200 
+        focus:ring-2 focus:ring-[#265D85]/40 focus:border-[#265D85] outline-none transition shadow-sm bg-white`}
+      >
+        {options.map((opt: any) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 };

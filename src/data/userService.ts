@@ -35,40 +35,7 @@ const fetchWithAuth = async (url: string, options: any = {}) => {
   return res.json();
 };
 
-// ✅ GET PROFILE
-export const getProfile = async () => {
-  return fetchWithAuth("/api/auth/me", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-};
 
-// ✅ UPDATE PROFILE
-export const updateProfile = async (user: any) => {
-  return fetchWithAuth("/api/auth/me", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(user),
-  });
-};
-
-// ✅ UPLOAD AVATAR
-export const uploadAvatar = async (file: File) => {
-  const formData = new FormData();
-  formData.append("avatar", file);
-
-  const res = await fetchWithAuth("/api/auth/upload-avatar", {
-    method: "POST",
-    body: formData,
-  });
-
-  // 🔥 Handle multiple backend formats
-  return res?.url || res?.data?.url || res?.data || "";
-};
 
 
 
@@ -107,6 +74,7 @@ export const createUser = async (payload: {
   email: string;
   phone: string;
   password: string;
+  role: string;
 }) => {
   return api.post("/auth/admin/users/create", payload);
 };

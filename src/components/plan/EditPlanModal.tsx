@@ -38,7 +38,17 @@ export default function EditPlanModal({ plan, onClose, onUpdated }: any) {
 
         <input name="title" value={form.title} onChange={handleChange} className="w-full p-3 border rounded-xl" />
         <input name="subtitle" value={form.subtitle} onChange={handleChange} className="w-full p-3 border rounded-xl" />
-        <textarea name="description" value={form.description} onChange={handleChange} className="w-full p-3 border rounded-xl" />
+        <textarea
+          name="description"
+          value={form.description}
+          onChange={handleChange}
+          placeholder="Enter features (one per line)"
+          className="w-full p-4 border rounded-xl h-32"
+        ></textarea>
+
+        <p className="text-xs text-gray-500">
+          👉 Each line will become a bullet point
+        </p>
         <input name="offerText" value={form.offerText} onChange={handleChange} className="w-full p-3 border rounded-xl" />
 
         <div className="grid grid-cols-2 gap-3">

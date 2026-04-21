@@ -34,6 +34,7 @@ export default function LoginPage() {
       localStorage.setItem("isAuth", "true");
       const role = auth.role || (email === "admin@example.com" ? "admin" : "user");
       localStorage.setItem("role", role);
+      localStorage.setItem("user", JSON.stringify(auth.user));
 
       navigate(role === "admin" ? "/dashboard" : "/user-dashboard");
     } catch (error) {

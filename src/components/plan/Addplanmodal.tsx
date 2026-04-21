@@ -9,6 +9,7 @@ import {
   FaStar,
 } from "react-icons/fa";
 import { createPlan } from "../../data/planService";
+
 interface AddSubscriptionModalProps {
   onClose: () => void;
   onAdd?: (plan: any) => void;
@@ -156,13 +157,19 @@ export default function AddSubscriptionModal({
           </div>
 
           {/* DESCRIPTION */}
-          <textarea
-            name="description"
-            placeholder="Plan description..."
-            value={form.description}
-            onChange={handleChange}
-            className="w-full p-4 rounded-xl border"
-          />
+          <div className="border rounded-xl overflow-hidden">
+            <textarea
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Enter features (one per line)"
+              className="w-full p-4 border rounded-xl h-32"
+            ></textarea>
+
+            <p className="text-xs text-gray-500">
+              👉 Each line will become a bullet point
+            </p>
+          </div>
 
           {/* FEATURES */}
           <textarea

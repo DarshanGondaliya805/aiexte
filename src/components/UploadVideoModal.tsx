@@ -1,21 +1,59 @@
-// src/components/UploadVideoModal.tsx
+"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { uploadVideo } from "../data/videoService";
 import { motion } from "framer-motion";
-import { FaTimes, FaUpload } from "react-icons/fa";
+import { FaTimes, FaUpload, FaVideo } from "react-icons/fa";
+import { api } from "../api/apiClient";
 
 export default function UploadVideoModal({ onClose, onSuccess }: any) {
   const [file, setFile] = useState<any>(null);
+
   const [form, setForm] = useState({
     title: "",
     description: "",
     planId: "",
     planName: "",
+    category: "online",
   });
 
+  const [plans, setPlans] = useState<any[]>([]);
+  const [loadingPlans, setLoadingPlans] = useState(false);
+
+  // 🔥 Fetch plans by category
+  const fetchPlans = async () => {
+    try {
+      setLoadingPlans(true);
+
+      const res = await api.get("/plans/filter/by-category", {
+        category: form.category,
+        limit: 20,
+      });
+
+      console.log("Plans:", res);
+
+      const plansData =
+        Array.isArray(res)
+          ? res
+          : res?.plans || res?.data || [];
+
+      setPlans(plansData);
+    } catch (err: any) {
+      console.error("Error loading plans", err.message || err);
+      setPlans([]);
+    } finally {
+      setLoadingPlans(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlans();
+  }, [form.category]);
+
+  // 🔥 Submit
   const handleSubmit = async () => {
     if (!file) return alert("Video required");
+    if (!form.planId) return alert("Select plan");
 
     const fd = new FormData();
     fd.append("video", file);
@@ -30,51 +68,112 @@ export default function UploadVideoModal({ onClose, onSuccess }: any) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-center items-center">
 
-      <motion.div className="bg-white w-[600px] rounded-3xl p-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 40 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl p-6"
+      >
 
-        <div className="flex justify-between mb-4">
-          <h2 className="font-bold text-xl">Upload Video</h2>
-          <FaTimes onClick={onClose} />
+        {/* HEADER */}
+        <div className="flex justify-between items-center mb-5">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-800">
+              Upload Video
+            </h2>
+            <p className="text-sm text-gray-500">
+              Select plan & upload video
+            </p>
+          </div>
+
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full">
+            <FaTimes />
+          </button>
         </div>
 
-        <input
-          type="file"
-          accept="video/*"
-          onChange={(e) => setFile(e.target.files?.[0])}
-        />
+        {/* FILE */}
+        <label className="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center cursor-pointer hover:border-orange-400 transition">
+          <FaVideo className="text-3xl mb-2" />
+          <span>{file ? file.name : "Click to upload video"}</span>
+          <input
+            type="file"
+            accept="video/*"
+            className="hidden"
+            onChange={(e) => setFile(e.target.files?.[0])}
+          />
+        </label>
 
-        <input
-          placeholder="Title"
-          onChange={(e) => setForm({ ...form, title: e.target.value })}
-          className="w-full border p-2 mt-3"
-        />
+        {/* FORM */}
+        <div className="grid gap-4 mt-5">
 
-        <textarea
-          placeholder="Description"
-          onChange={(e) => setForm({ ...form, description: e.target.value })}
-          className="w-full border p-2 mt-3"
-        />
+          <input
+            placeholder="Video Title"
+            className="input-style"
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+          />
 
-        <input
-          placeholder="Plan ID"
-          onChange={(e) => setForm({ ...form, planId: e.target.value })}
-          className="w-full border p-2 mt-3"
-        />
+          <textarea
+            placeholder="Description"
+            className="input-style h-24"
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+          />
+          {/* PLAN DROPDOWN */}
 
-        <input
-          placeholder="Plan Name"
-          onChange={(e) => setForm({ ...form, planName: e.target.value })}
-          className="w-full border p-2 mt-3"
-        />
+          {/* CATEGORY */}
+          <select
+            value={form.category}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                category: e.target.value,
+                planId: "",
+                planName: "",
+              })
+            }
+            className="input-style"
+          >
+            <option value="online">Online</option>
+            <option value="offline">Offline</option>
+            <option value="physical">Physical</option>
+          </select>
 
+          <select
+            value={form.planId}
+            onChange={(e) => {
+              const selected = plans.find(
+                (p) => p.id.toString() === e.target.value
+              );
+
+              setForm({
+                ...form,
+                planId: selected?.id || "",
+                planName: selected?.title || "",
+              });
+            }}
+            className="input-style"
+          >
+            <option value="">
+              {loadingPlans ? "Loading plans..." : "Select Plan"}
+            </option>
+
+            {plans.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title} (₹{p.price})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* BUTTON */}
         <button
           onClick={handleSubmit}
-          className="mt-4 w-full bg-gradient-to-r from-orange-400 to-blue-600 text-white py-2 rounded"
+          className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-blue-600 text-white py-3 rounded-xl shadow-lg"
         >
-          <FaUpload /> Upload
+          <FaUpload />
+          Upload Video
         </button>
+
       </motion.div>
     </div>
   );

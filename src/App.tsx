@@ -22,6 +22,9 @@ import UserPlansPage from "./pages/user/UserSubscriptionsPage";
 import CartPage from "./pages/user/Cartpage";
 import AdminMeetings from "./pages/AdminMeetings";
 import AdminVideos from "./pages/AdminVideos";
+import TransactionsPage from "./pages/TransactionsPage";
+import InquiriesPage from "./pages/InquiriesPage";
+import BlogsPage from "./pages/BlogsPage";
 
 
 // =========================
@@ -105,8 +108,11 @@ export default function App() {
         <Route path="/plans" element={<Planpage />} />
         <Route path="/meetings" element={<AdminMeetings />} />
         <Route path="/videos" element={<AdminVideos />} />
-        
-        {/* <Route path="/admin/profile" element={<ProfilePage />}  */}
+
+        <Route path="/admin/profile" element={<ProfilePage />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
+        <Route path="/inquiries" element={<InquiriesPage />} />
+        <Route path="/blogs" element={<BlogsPage />} />
       </Route>
 
       {/* ================= USER ================= */}
@@ -116,6 +122,8 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/myplans" element={<UserPlansPage />} />
+        <Route path="/user-transactions" element={<TransactionsPage />} />
+
 
       </Route>
 
