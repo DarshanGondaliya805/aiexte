@@ -1,4 +1,6 @@
-import { useState } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaTimes,
@@ -7,13 +9,13 @@ import {
   FaCalendarAlt,
   FaTag,
 } from "react-icons/fa";
+import { getPlansByCategory } from "../data/planService";
 
 export default function MeetingModal({
   onClose,
   onSubmit,
   initialData,
 }: any) {
-
   const [form, setForm] = useState(
     initialData || {
       planId: "",
@@ -26,6 +28,8 @@ export default function MeetingModal({
   );
 
   const [loading, setLoading] = useState(false);
+  const [plans, setPlans] = useState<any[]>([]);
+  const [loadingPlans, setLoadingPlans] = useState(false);
 
   const handleChange = (e: any) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -45,17 +49,41 @@ export default function MeetingModal({
     }
   };
 
+  // ✅ CORRECT API CALL
+  const fetchPlans = async () => {
+    try {
+      setLoadingPlans(true);
+
+      const res = await getPlansByCategory({
+        category: form.category,
+        limit: 20,
+      });
+
+      console.log("Plans 👉", res);
+
+      setPlans(res?.plans || []);
+    } catch (err) {
+      console.error("Failed to load plans", err);
+      setPlans([]);
+    } finally {
+      setLoadingPlans(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlans();
+  }, [form.category]);
+
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
 
       <motion.div
         initial={{ scale: 0.85, opacity: 0, y: 40 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl shadowoverflow-hidden"
+        className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden"
       >
 
-        {/* 🔥 HEADER */}
+        {/* HEADER */}
         <div className="flex justify-between items-center px-6 py-5 border-b bg-gradient-to-r from-orange-50 to-blue-50">
           <div>
             <h2 className="text-xl font-bold text-[#265D85]">
@@ -72,7 +100,7 @@ export default function MeetingModal({
           />
         </div>
 
-        {/* 🔥 BODY */}
+        {/* BODY */}
         <div className="p-6 space-y-6">
 
           {/* BASIC INFO */}
@@ -82,6 +110,7 @@ export default function MeetingModal({
             </h3>
 
             <div className="grid grid-cols-2 gap-4">
+
               <InputField
                 icon={FaVideo}
                 name="title"
@@ -89,29 +118,43 @@ export default function MeetingModal({
                 value={form.title}
                 onChange={handleChange}
               />
-
-              <InputField
-                icon={FaTag}
-                name="planId"
-                placeholder="Plan ID"
-                value={form.planId}
+              <select
+                name="category"
+                value={form.category}
                 onChange={handleChange}
-              />
+                className="p-3 shadow rounded-xl"
+              >
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+                <option value="physical">Physical</option>
+              </select>
+              {/* ✅ PLAN DROPDOWN */}
+              
+
             </div>
           </div>
 
           {/* CATEGORY + DATE */}
           <div className="grid grid-cols-2 gap-4">
-            <select
-              name="category"
-              value={form.category}
-              onChange={handleChange}
-              className="p-3 shadowrounded-xl shadow rounded-xl"
-            >
-              <option value="online">Online</option>
-              <option value="offline">Offline</option>
-            </select>
 
+              <FaTag className="absolute left-3 top-4 text-gray-400" />
+
+              <select
+                name="planId"
+                value={form.planId}
+                onChange={handleChange}
+                className="w-full pl-10 pr-3 py-3 rounded-xl shadow outline-none focus:ring-2 focus:ring-[#265D85]/30"
+              >
+                <option value="">
+                  {loadingPlans ? "Loading plans..." : "Select Plan"}
+                </option>
+
+                {plans.map((plan: any) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.title} - ₹{plan.price}
+                  </option>
+                ))}
+              </select>
             <InputField
               icon={FaCalendarAlt}
               name="scheduledAt"
@@ -139,12 +182,9 @@ export default function MeetingModal({
             className="w-full p-4 rounded-xl shadow"
           />
 
-          {/* PREVIEW */}
-       
-
         </div>
 
-        {/* 🔥 FOOTER */}
+        {/* FOOTER */}
         <div className="flex justify-end gap-3 px-6 py-4 border-t bg-gray-50">
           <button
             onClick={onClose}
@@ -163,22 +203,21 @@ export default function MeetingModal({
             {loading
               ? "Saving..."
               : initialData
-              ? "Update Meeting"
-              : "Add Meeting"}
+                ? "Update Meeting"
+                : "Add Meeting"}
           </motion.button>
         </div>
+
       </motion.div>
     </div>
   );
 }
 
-/* 🔥 INPUT COMPONENT (SAME STYLE) */
+/* INPUT COMPONENT */
 const InputField = ({ icon: Icon, ...props }: any) => {
   return (
     <div className="relative">
-      {Icon && (
-        <Icon className="absolute left-3 top-4 text-gray-400" />
-      )}
+      {Icon && <Icon className="absolute left-3 top-4 text-gray-400" />}
 
       <input
         {...props}

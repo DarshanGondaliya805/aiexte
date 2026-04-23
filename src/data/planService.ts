@@ -151,3 +151,16 @@ export const deletePlan = async (id: number | string): Promise<void> => {
 
   await api.delete<void>(`/plans/admin/${id}`);
 };
+
+export const getPlansByCategory = async (params: {
+  category: string;
+  page?: number;
+  limit?: number;
+  sort?: string;
+}) => {
+  const query = new URLSearchParams(params as any).toString();
+
+  const res = await api.get(`/plans/filter/by-category?${query}`);
+
+  return res?.data?.data || res?.data || res;
+};

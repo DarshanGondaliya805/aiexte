@@ -25,6 +25,7 @@ import AdminVideos from "./pages/AdminVideos";
 import TransactionsPage from "./pages/TransactionsPage";
 import InquiriesPage from "./pages/InquiriesPage";
 import BlogsPage from "./pages/BlogsPage";
+import ToolsAdminPage from "./pages/Toolspage";
 
 
 // =========================
@@ -103,7 +104,7 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/items" element={<ItemsPage />} />
-        <Route path="/subscriptions" element={<SubscriptionsPage />} />
+        <Route path="/tools" element={<ToolsAdminPage />} />
         <Route path="/tokens" element={<ApiTokensPage />} />
         <Route path="/plans" element={<Planpage />} />
         <Route path="/meetings" element={<AdminMeetings />} />

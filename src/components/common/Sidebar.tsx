@@ -42,7 +42,7 @@ export default function Sidebar() {
         {
           title: "Business",
           items: [
-            { name: "Subscriptions", icon: FaCreditCard, path: "/subscriptions" },
+            { name: "Tools", icon: FaCreditCard, path: "/tools" },
             { name: "Transactions", icon: FaCreditCard, path: "/transactions" },
           ],
         },

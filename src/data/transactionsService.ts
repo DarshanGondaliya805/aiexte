@@ -1,12 +1,14 @@
 import { api } from "../api/apiClient";
 
-export const listTransactions = async (params: {
+export const listAdminTransactions = async (params: {
   page?: number;
   limit?: number;
   search?: string;
-  status?: string;
+  status?: "success" | "failed" | "refunded";
+  sort?: string; // e.g. "createdAt:desc" or "amount:asc"
+  userId?: string;
 }) => {
-  return await api.get("/transactions/user", params);
+  return await api.get("/transactions/admin", params);
 };
 
 export const getTransactionStats = async () => {

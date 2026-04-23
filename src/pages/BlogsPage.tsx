@@ -82,7 +82,7 @@ export default function BlogsPage() {
 
                 <button
                     onClick={() => setShowAdd(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-blue-600 text-white rounded-xl"
+                    className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-[#FC8818] to-[#265D85] text-white rounded-xl"
                 >
                     <FaPlus />
                     Add Blog

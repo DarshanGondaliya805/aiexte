@@ -1,26 +1,55 @@
 import { useEffect, useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { listTransactions } from "../../data/transactionsService";
+import { listAdminTransactions } from "../../data/transactionsService";
+
+// ✅ define proper type (no TS error)
+type Transaction = {
+  id: string;
+  amount: number;
+  status: "success" | "failed" | "refunded";
+  paymentMethod?: string;
+  razorpayPaymentId?: string;
+  createdAt?: string;
+  order?: {
+    plan?: {
+      title?: string;
+      category?: string;
+    };
+  };
+};
 
 export default function TransactionsTable() {
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<
+    "success" | "failed" | "refunded" | ""
+  >("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
+  // ✅ FIX: added missing state
+  const [totalPages, setTotalPages] = useState(1);
+
   const loadTransactions = async () => {
     try {
-      const res = await listTransactions({
+      const res = await listAdminTransactions({
         page,
         limit,
         search,
         status,
       });
 
-      setTransactions(res.transactions);
+      console.log("API RESPONSE 👉", res);
+
+      // ✅ safe handling (your API already clean now)
+      const transactions = res?.transactions || [];
+      const totalPages = res?.pagination?.totalPages || 1;
+
+      setTransactions(transactions);
+      setTotalPages(totalPages);
     } catch (err) {
       console.error("Failed to load transactions", err);
+      setTransactions([]);
     }
   };
 
@@ -30,10 +59,8 @@ export default function TransactionsTable() {
 
   return (
     <div className="w-full h-full bg-white rounded-2xl shadow border border-gray-100 flex flex-col">
-      
       {/* TOP BAR */}
       <div className="p-5 border-b border-gray-200 shadow flex justify-between items-center flex-wrap gap-3">
-        
         {/* Search */}
         <div className="relative">
           <FaSearch className="absolute left-3 top-3 text-gray-400 text-xs" />
@@ -41,7 +68,10 @@ export default function TransactionsTable() {
             type="text"
             placeholder="Search payment/order..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setPage(1);
+              setSearch(e.target.value);
+            }}
             className="pl-9 pr-3 py-2.5 shadow rounded-xl text-sm"
           />
         </div>
@@ -49,7 +79,12 @@ export default function TransactionsTable() {
         {/* Filter */}
         <select
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => {
+            setPage(1);
+            setStatus(
+              e.target.value as "success" | "failed" | "refunded" | ""
+            );
+          }}
           className="px-3 py-2 shadow rounded-xl text-sm"
         >
           <option value="">All</option>
@@ -61,11 +96,16 @@ export default function TransactionsTable() {
         {/* Limit */}
         <select
           value={limit}
-          onChange={(e) => setLimit(Number(e.target.value))}
+          onChange={(e) => {
+            setPage(1);
+            setLimit(Number(e.target.value));
+          }}
           className="px-3 py-2 shadow rounded-xl text-sm"
         >
           {[10, 25, 50].map((n) => (
-            <option key={n}>{n}</option>
+            <option key={n} value={n}>
+              {n}
+            </option>
           ))}
         </select>
       </div>
@@ -73,9 +113,8 @@ export default function TransactionsTable() {
       {/* TABLE */}
       <div className="overflow-auto">
         <div className="min-w-[1200px]">
-
           {/* HEADER */}
-          <div className="grid grid-cols-[80px_200px_160px_120px_140px_180px_200px] bg-gray-50 text-xs font-semibold text-gray-500 border-b border-gray-200 uppercase sticky top-0 z-10">
+          <div className="grid grid-cols-[80px_200px_160px_120px_140px_180px_200px] bg-gray-50 text-xs font-semibold text-gray-500 border-b uppercase sticky top-0">
             <div className="p-3">ID</div>
             <div className="p-3">Plan</div>
             <div className="p-3">Payment ID</div>
@@ -89,18 +128,22 @@ export default function TransactionsTable() {
           {transactions.map((t) => (
             <div
               key={t.id}
-              className="grid grid-cols-[80px_200px_160px_120px_140px_180px_200px] border-b border-gray-200 hover:bg-gray-50"
+              className="grid grid-cols-[80px_200px_160px_120px_140px_180px_200px] border-b hover:bg-gray-50"
             >
               <div className="p-3 font-medium">{t.id}</div>
 
               <div className="p-3">
-                <div className="font-semibold">{t.order?.plan?.title}</div>
+                <div className="font-semibold">
+                  {t.order?.plan?.title || "-"}
+                </div>
                 <div className="text-xs text-gray-400">
-                  {t.order?.plan?.category}
+                  {t.order?.plan?.category || "-"}
                 </div>
               </div>
 
-              <div className="p-3 text-sm">{t.razorpayPaymentId}</div>
+              <div className="p-3 text-sm">
+                {t.razorpayPaymentId || "-"}
+              </div>
 
               <div className="p-3 font-semibold text-[#265D85]">
                 ₹{t.amount}
@@ -120,10 +163,14 @@ export default function TransactionsTable() {
                 </span>
               </div>
 
-              <div className="p-3 text-sm">{t.paymentMethod}</div>
+              <div className="p-3 text-sm">
+                {t.paymentMethod || "-"}
+              </div>
 
               <div className="p-3 text-sm text-gray-500">
-                {new Date(t.createdAt).toLocaleString()}
+                {t.createdAt
+                  ? new Date(t.createdAt).toLocaleString()
+                  : "-"}
               </div>
             </div>
           ))}
@@ -140,17 +187,20 @@ export default function TransactionsTable() {
       <div className="p-4 flex justify-between items-center">
         <button
           disabled={page === 1}
-          onClick={() => setPage(page - 1)}
-          className="px-4 py-2 shadow rounded"
+          onClick={() => setPage((p) => p - 1)}
+          className="px-4 py-2 shadow rounded disabled:opacity-50"
         >
           Prev
         </button>
 
-        <span className="text-sm text-gray-500">Page {page}</span>
+        <span className="text-sm text-gray-500">
+          Page {page} of {totalPages}
+        </span>
 
         <button
-          onClick={() => setPage(page + 1)}
-          className="px-4 py-2 shadow rounded"
+          disabled={page >= totalPages}
+          onClick={() => setPage((p) => p + 1)}
+          className="px-4 py-2 shadow rounded disabled:opacity-50"
         >
           Next
         </button>
