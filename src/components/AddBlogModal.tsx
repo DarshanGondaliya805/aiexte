@@ -2,21 +2,34 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FaTimes, FaUpload } from "react-icons/fa";
-import { createTool } from "../data/toolsService";
+import { FaTimes, FaUpload, FaImage } from "react-icons/fa";
+import { createBlog } from "../data/blogService";
 
-export default function AddToolModal({ onClose, onSuccess }: any) {
+type Props = {
+  data: any;
+  onClose: () => void;
+  onSuccess: () => void;
+};
+
+export default function AddBlogModal({ data, onClose, onSuccess }: Props) {
+  const [file, setFile] = useState<File | null>(null);
+
   const [form, setForm] = useState({
-    title: "",
-    subtitle: "",
-    ai_name: "",
-    price: "",
-    usecase: "",
-    target: "",
-    feature: "",
-    links: "",
-    category: "aitools",
-    status: "active",
+    title: data?.title || "",
+    excerpt: data?.excerpt || "",
+    category: Array.isArray(data?.category)
+      ? data.category.join(", ")
+      : data?.category || "",
+    tags: Array.isArray(data?.tags)
+      ? data.tags.join(", ")
+      : data?.tags || "",
+    author: data?.author || "Admin",
+    date: data?.date || "",
+    readTime: data?.readTime || "",
+    comments: data?.comments || 0,
+    content: data?.content || "",
+    status: data?.status || "published",
+    featuredImage: data?.featuredImage || "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -27,20 +40,19 @@ export default function AddToolModal({ onClose, onSuccess }: any) {
 
       const payload = {
         ...form,
-        links: form.links
-          ? form.links.split(",").map((l) => {
-              const [name, url] = l.split("|");
-              return { name: name?.trim(), url: url?.trim() };
-            })
-          : [],
+        category: form.category.split(",").map((c) => c.trim()),
+        tags: form.tags.split(",").map((t) => t.trim()),
+        featuredImage: file
+          ? file.name
+          : form.featuredImage || "/blog/default.jpg",
       };
 
-      await createTool(payload);
+      await createBlog(payload);
 
       onSuccess();
       onClose();
     } catch (err: any) {
-      alert(err.message || "Failed to create tool");
+      alert(err.message || "Failed to add blog");
     } finally {
       setLoading(false);
     }
@@ -53,107 +65,132 @@ export default function AddToolModal({ onClose, onSuccess }: any) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl p-6 overflow-y-auto max-h-[90vh]"
       >
-
         {/* HEADER */}
         <div className="flex justify-between items-center mb-5">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">
-              Add Tool
+              Add Blog
             </h2>
             <p className="text-sm text-gray-500">
-              Create a new AI Tool
+              Create a new blog post
             </p>
           </div>
 
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full">
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-full"
+          >
             <FaTimes />
           </button>
         </div>
 
-        {/* FORM */}
-        <div className="grid gap-4">
+        {/* IMAGE */}
+        <label className="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center cursor-pointer hover:border-orange-400 transition">
+          <FaImage className="text-3xl mb-2" />
+          <span>
+            {file
+              ? file.name
+              : form.featuredImage || "Upload Featured Image"}
+          </span>
 
+          <input
+            type="file"
+            className="hidden"
+            onChange={(e) => setFile(e.target.files?.[0] || null)}
+          />
+        </label>
+
+        {/* FORM */}
+        <div className="grid gap-4 mt-5">
           <input
             placeholder="Title"
             className="input-style"
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-          />
-
-          <input
-            placeholder="Subtitle"
-            className="input-style"
-            onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-          />
-
-          <input
-            placeholder="AI Name (GPT-4)"
-            className="input-style"
-            onChange={(e) => setForm({ ...form, ai_name: e.target.value })}
-          />
-
-          <input
-            placeholder="Price (Free / $10)"
-            className="input-style"
-            onChange={(e) => setForm({ ...form, price: e.target.value })}
+            value={form.title}
+            onChange={(e) =>
+              setForm({ ...form, title: e.target.value })
+            }
           />
 
           <textarea
-            placeholder="Use Case"
-            className="input-style"
-            onChange={(e) => setForm({ ...form, usecase: e.target.value })}
-          />
-
-          <textarea
-            placeholder="Target Users"
-            className="input-style"
-            onChange={(e) => setForm({ ...form, target: e.target.value })}
-          />
-
-          <textarea
-            placeholder="Features"
-            className="input-style"
-            onChange={(e) => setForm({ ...form, feature: e.target.value })}
+            placeholder="Excerpt"
+            className="input-style h-20"
+            value={form.excerpt}
+            onChange={(e) =>
+              setForm({ ...form, excerpt: e.target.value })
+            }
           />
 
           <input
-            placeholder="Links (Website|https://..., Docs|https://...)"
+            placeholder="Category (AI, Business)"
             className="input-style"
-            onChange={(e) => setForm({ ...form, links: e.target.value })}
+            value={form.category}
+            onChange={(e) =>
+              setForm({ ...form, category: e.target.value })
+            }
+          />
+
+          <input
+            placeholder="Tags (AI, Automation)"
+            className="input-style"
+            value={form.tags}
+            onChange={(e) =>
+              setForm({ ...form, tags: e.target.value })
+            }
           />
 
           <div className="grid grid-cols-2 gap-3">
-            <select
+            <input
+              type="date"
               className="input-style"
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-            >
-              <option value="aitools">AI Tools</option>
-              <option value="finatools">Finance Tools</option>
-              <option value="aiworkflow">AI Workflow</option>
-            </select>
+              value={form.date}
+              onChange={(e) =>
+                setForm({ ...form, date: e.target.value })
+              }
+            />
 
-            <select
+            <input
+              placeholder="Read Time (e.g. 8 min read)"
               className="input-style"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-            >
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
+              value={form.readTime}
+              onChange={(e) =>
+                setForm({ ...form, readTime: e.target.value })
+              }
+            />
           </div>
 
+          {/* STATUS */}
+          <select
+            className="input-style"
+            value={form.status}
+            onChange={(e) =>
+              setForm({ ...form, status: e.target.value })
+            }
+          >
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
+          </select>
+
+          {/* CONTENT */}
+          <textarea
+            placeholder="Full blog content..."
+            className="input-style h-40"
+            value={form.content}
+            onChange={(e) =>
+              setForm({ ...form, content: e.target.value })
+            }
+          />
         </div>
 
         {/* BUTTON */}
         <button
           onClick={handleSubmit}
           disabled={loading}
-          className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-blue-600 text-white py-3 rounded-xl shadow-lg"
+          className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-blue-600 text-white py-3 rounded-xl shadow-lg disabled:opacity-60"
         >
           <FaUpload />
-          {loading ? "Saving..." : "Create Tool"}
+          {loading ? "Adding..." : "Add Blog"}
         </button>
-
       </motion.div>
     </div>
   );

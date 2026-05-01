@@ -151,7 +151,7 @@ export default function BlogsPage() {
 
             {/* MODALS */}
             {showAdd && (
-                <AddBlogModal onClose={() => setShowAdd(false)} onSuccess={load} />
+                <AddBlogModal onClose={() => setShowAdd(false)} onSuccess={load} data={undefined} />
             )}
 
             {editData && (
