@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash, FaEnvelope, FaLock } from "react-icons/fa";
-import { login as loginUser } from "../data/authService";
+import { login as loginUser } from "../data/authservice";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,7 +79,7 @@ export default function LoginPage() {
             Welcome Back
           </h1>
           <p className="text-gray-500 text-sm mt-2">
-            Login as Admin or User
+            Login as Admin 
           </p>
         </div>
 
@@ -141,12 +141,12 @@ export default function LoginPage() {
           </span>
         </div>
         {/* Footer */}
-        <p className="text-center text-sm text-gray-500 mt-6">
+        {/* <p className="text-center text-sm text-gray-500 mt-6">
           Don’t have an account?{" "}
           <span className="text-[#265D85] font-medium cursor-pointer hover:underline" onClick={() => navigate("/signup")}>
             Sign up
           </span>
-        </p>
+        </p> */}
       </motion.div>
     </div>
   );

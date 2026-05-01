@@ -1,45 +1,44 @@
-import type { ReactNode } from "react";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-// 🔑 Get token
-const getToken = () => localStorage.getItem("authToken");
+// const BASE_URL = import.meta.env.VITE_API_URL;
+// // 🔑 Get token
+// const getToken = () => localStorage.getItem("authToken");
 
-// 🔥 COMMON FETCH WRAPPER (BEST PRACTICE)
-const fetchWithAuth = async (url: string, options: any = {}) => {
-  const token = getToken();
+// // 🔥 COMMON FETCH WRAPPER (BEST PRACTICE)
+// // const fetchWithAuth = async (url: string, options: any = {}) => {
+// //   const token = getToken();
 
-  if (!token) {
-    throw new Error("No token found");
-  }
+// //   if (!token) {
+// //     throw new Error("No token found");
+// //   }
 
-  const res = await fetch(`${BASE_URL}${url}`, {
-    ...options,
-    headers: {
-      ...(options.headers || {}),
-      Authorization: `Bearer ${token}`,
-    },
-  });
+// //   const res = await fetch(`${BASE_URL}${url}`, {
+// //     ...options,
+// //     headers: {
+// //       ...(options.headers || {}),
+// //       Authorization: `Bearer ${token}`,
+// //     },
+// //   });
 
-  // ❌ Handle Unauthorized globally
-  if (res.status === 401) {
-    localStorage.clear();
-    window.location.href = "/login";
-    throw new Error("Session expired");
-  }
+// //   // ❌ Handle Unauthorized globally
+// //   if (res.status === 401) {
+// //     localStorage.clear();
+// //     window.location.href = "/login";
+// //     throw new Error("Session expired");
+// //   }
 
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || "Something went wrong");
-  }
+// //   if (!res.ok) {
+// //     const err = await res.text();
+// //     throw new Error(err || "Something went wrong");
+// //   }
 
-  return res.json();
-};
-
+// //   return res.json();
+// // };
 
 
 
 
-import { api } from "../api/apiClient";
+
+import { api } from "../api/apiclient";
 
 // ✅ CLEAN INTERFACE (single definition)
 export interface UserApiResponse {

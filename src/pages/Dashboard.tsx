@@ -1,241 +1,338 @@
+// src/pages/Dashboard.tsx
+
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaUsers,
   FaBoxOpen,
   FaCreditCard,
-  FaKey,
+  FaShoppingCart,
   FaArrowUp,
-  FaArrowDown,
-  FaUserPlus,
-  FaPlus,
 } from "react-icons/fa";
+import { api } from "../api/apiclient";
+
+
+interface DashboardStats {
+  totalUsers: number;
+  totalPlans: number;
+  totalTools: number;
+  dailyPlanSubscriptions: number;
+  dailyToolPurchases: number;
+}
+
+interface ChartItem {
+  date: string;
+  planOrders: number;
+  toolOrders: number;
+  totalOrders: number;
+}
 
 interface Stat {
   title: string;
   value: string;
   icon: any;
   color: string;
-  change: string;
-  trend: "up" | "down";
 }
 
 export default function Dashboard() {
-  const stats: Stat[] = [
+  const [loading, setLoading] = useState(true);
+
+  const [stats, setStats] =
+    useState<DashboardStats>({
+      totalUsers: 0,
+      totalPlans: 0,
+      totalTools: 0,
+      dailyPlanSubscriptions: 0,
+      dailyToolPurchases: 0,
+    });
+
+  const [chartData, setChartData] = useState<
+    ChartItem[]
+  >([]);
+
+  const loadDashboard = async () => {
+    try {
+      setLoading(true);
+
+      // ✅ LAST 7 DAYS
+      const endDate = new Date();
+
+      const startDate = new Date();
+
+      startDate.setDate(endDate.getDate() - 7);
+
+      const formatDate = (date: Date) =>
+        date.toISOString().split("T")[0];
+
+      // ✅ STATS API
+      const statsRes = await api.get<DashboardStats>(
+        "/dashboard/stats"
+      );
+
+      // ✅ CHART API
+      const chartRes = await api.get<{
+        chartData: ChartItem[];
+      }>(
+        "/dashboard/chart",
+        {
+          startDate: formatDate(startDate),
+          endDate: formatDate(endDate),
+        }
+      );
+
+      console.log(
+        "DASHBOARD STATS 👉",
+        statsRes
+      );
+
+      console.log(
+        "DASHBOARD CHART 👉",
+        chartRes
+      );
+
+      // ✅ SET STATS
+      setStats({
+        totalUsers:
+          statsRes?.totalUsers || 0,
+
+        totalPlans:
+          statsRes?.totalPlans || 0,
+
+        totalTools:
+          statsRes?.totalTools || 0,
+
+        dailyPlanSubscriptions:
+          statsRes?.dailyPlanSubscriptions ||
+          0,
+
+        dailyToolPurchases:
+          statsRes?.dailyToolPurchases ||
+          0,
+      });
+
+      // ✅ SET CHART
+      setChartData(
+        Array.isArray(chartRes?.chartData)
+          ? chartRes.chartData
+          : []
+      );
+    } catch (err) {
+      console.error(
+        "Failed to load dashboard",
+        err
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  // ✅ CARDS
+  const dashboardStats: Stat[] = [
     {
       title: "Total Users",
-      value: "1,245",
+      value: stats.totalUsers.toString(),
       icon: FaUsers,
       color: "from-orange-400 to-orange-300",
-      change: "+12%",
-      trend: "up",
     },
+
     {
-      title: "Items",
-      value: "320",
-      icon: FaBoxOpen,
-      color: "from-[#265D85] to-[#3b7aa8]",
-      change: "+8%",
-      trend: "up",
-    },
-    {
-      title: "Subscriptions",
-      value: "860",
+      title: "Total Plans",
+      value: stats.totalPlans.toString(),
       icon: FaCreditCard,
-      color: "from-green-500 to-emerald-400",
-      change: "-3%",
-      trend: "down",
+      color: "from-[#265D85] to-[#3b7aa8]",
     },
+
     {
-      title: "API Tokens",
-      value: "58",
-      icon: FaKey,
+      title: "Total Tools",
+      value: stats.totalTools.toString(),
+      icon: FaBoxOpen,
+      color: "from-green-500 to-emerald-400",
+    },
+
+    {
+      title: "Today's Orders",
+      value: (
+        stats.dailyPlanSubscriptions +
+        stats.dailyToolPurchases
+      ).toString(),
+      icon: FaShoppingCart,
       color: "from-purple-500 to-indigo-400",
-      change: "+5%",
-      trend: "up",
     },
   ];
 
+  // ✅ MAX VALUE
+  const maxChartValue =
+    Math.max(
+      ...chartData.map(
+        (item) => item.totalOrders || 0
+      ),
+      5
+    ) || 5;
+
   return (
-    <div className="p-6 space-y-6 bg-gradient-to-b from-gray-50 to-white  shadow overflow-hidden overflow-y-auto">
-      
+    <div className="p-6 space-y-6 bg-gradient-to-b from-gray-50 to-white min-h-screen overflow-y-auto">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl font-bold text-[#265D85]">
+        <h1 className="text-3xl font-bold text-[#265D85]">
           Dashboard Overview
         </h1>
-        <p className="text-gray-500 text-sm">
+
+        <p className="text-gray-500 text-sm mt-1">
           Welcome back, here’s what’s happening today 🚀
         </p>
       </div>
 
-      {/* STATS (UNCHANGED STRUCTURE BUT UPGRADED UI) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((item, index) => {
-          const Icon = item.icon;
+      {/* LOADING */}
+      {loading && (
+        <div className="bg-white rounded-2xl shadow p-10 text-center text-gray-500">
+          Loading dashboard...
+        </div>
+      )}
 
-          return (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              whileHover={{ y: -5 }}
-              className="p-5 rounded-2xl bg-white  shadow-sm hover:shadow-xl transition relative overflow-hidden"
-            >
-              {/* Glow */}
-              <div className={`absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br ${item.color} opacity-20 blur-2xl`} />
+      {!loading && (
+        <>
+          {/* STATS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {dashboardStats.map((item, index) => {
+              const Icon = item.icon;
 
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-gray-500 text-sm">{item.title}</p>
-                  <h2 className="text-2xl font-bold mt-1 text-gray-800">
-                    {item.value}
-                  </h2>
+              return (
+                <motion.div
+                  key={index}
+                  initial={{
+                    opacity: 0,
+                    y: 40,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  transition={{
+                    delay: index * 0.1,
+                  }}
+                  whileHover={{
+                    y: -5,
+                  }}
+                  className="p-5 rounded-2xl bg-white shadow-sm hover:shadow-xl transition relative overflow-hidden border border-gray-100"
+                >
+                  {/* GLOW */}
+                  <div
+                    className={`absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br ${item.color} opacity-20 blur-2xl`}
+                  />
 
-                  {/* Trend */}
-                  <div className="flex items-center gap-1 mt-2 text-xs">
-                    {item.trend === "up" ? (
-                      <FaArrowUp className="text-green-500" />
-                    ) : (
-                      <FaArrowDown className="text-red-500" />
-                    )}
-                    <span
-                      className={
-                        item.trend === "up"
-                          ? "text-green-500"
-                          : "text-red-500"
-                      }
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="text-gray-500 text-sm">
+                        {item.title}
+                      </p>
+
+                      <h2 className="text-3xl font-bold mt-2 text-gray-800">
+                        {item.value}
+                      </h2>
+
+                      <div className="flex items-center gap-1 mt-3 text-xs text-green-500">
+                        <FaArrowUp />
+                        Live Data
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} text-white shadow-lg`}
                     >
-                      {item.change}
+                      <Icon />
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* CHART */}
+          <div className="bg-white p-6 rounded-2xl shadow border border-gray-100">
+            {/* HEADER */}
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h2 className="text-xl font-bold text-[#265D85]">
+                  Orders Growth
+                </h2>
+
+                <p className="text-sm text-gray-400 mt-1">
+                  Plans & tools purchases overview
+                </p>
+              </div>
+            </div>
+
+            {/* CHART */}
+            <div className="h-80 flex items-end gap-4">
+              {chartData.map((item, i) => {
+                const height =
+                  (item.totalOrders /
+                    maxChartValue) *
+                  100;
+
+                return (
+                  <div
+                    key={i}
+                    className="flex-1 flex flex-col items-center justify-end"
+                  >
+                    {/* VALUE */}
+                    <span className="text-xs text-gray-500 mb-2">
+                      {item.totalOrders}
+                    </span>
+
+                    {/* BAR */}
+                    <motion.div
+                      initial={{
+                        height: 0,
+                      }}
+                      animate={{
+                        height: `${height}%`,
+                      }}
+                      transition={{
+                        duration: 0.6,
+                        delay: i * 0.08,
+                      }}
+                      className="w-full rounded-t-xl bg-gradient-to-br from-[#265D85] via-[#1e3f5a] to-[#F48120]"
+                    />
+
+                    {/* DATE */}
+                    <span className="text-xs text-gray-400 mt-3">
+                      {new Date(
+                        item.date
+                      ).toLocaleDateString(
+                        "en-IN",
+                        {
+                          day: "numeric",
+                          month: "short",
+                        }
+                      )}
                     </span>
                   </div>
-                </div>
+                );
+              })}
+            </div>
 
-                <div
-                  className={`w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-br ${item.color} text-white shadow`}
-                >
-                  <Icon />
-                </div>
+            {/* LEGEND */}
+            <div className="flex items-center gap-6 mt-8 text-sm">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-[#265D85]" />
+
+                <span className="text-gray-600">
+                  Total Orders
+                </span>
               </div>
-            </motion.div>
-          );
-        })}
-      </div>
 
-      {/* MAIN GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* CHART SECTION */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow ">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-[#265D85]">
-              Growth Overview
-            </h2>
-            <span className="text-xs text-gray-400">Last 7 days</span>
-          </div>
-
-          {/* Fake Chart */}
-          <div className="h-48 flex items-end gap-2">
-            {[40, 60, 30, 80, 55, 70, 90].map((h, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-gradient-to-br from-[#265D85] via-[#1e3f5a] to-[#F48120] rounded-t-md"
-                style={{ height: `${h}%` }}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* QUICK ACTIONS */}
-        <div className="bg-white p-6 rounded-2xl shadow ">
-          <h2 className="text-lg font-semibold text-[#265D85] mb-4">
-            Quick Actions
-          </h2>
-
-          <div className="space-y-3">
-            {[
-              { label: "Add User", icon: FaUserPlus },
-              { label: "Create Item", icon: FaPlus },
-              { label: "New Subscription", icon: FaCreditCard },
-              { label: "Generate API Key", icon: FaKey },
-            ].map((action, i) => {
-              const Icon = action.icon;
-              return (
-                <motion.button
-                  key={i}
-                  whileHover={{ scale: 1.03 }}
-                  className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-gray-50   hover:bg-gradient-to-br hover:from-[#265D85] hover:via-[#1e3f5a] hover:to-[#F48120] hover:text-white transition"
-                >
-                  <Icon />
-                  {action.label}
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* BOTTOM SECTION */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        {/* RECENT ACTIVITY */}
-        <div className="bg-white p-6 rounded-2xl shadow  ">
-          <h2 className="text-lg font-semibold text-[#265D85] mb-4">
-            Recent Activity
-          </h2>
-
-          <div className="space-y-4">
-            {[
-              { text: "New user registered", icon: FaUsers },
-              { text: "Subscription upgraded", icon: FaCreditCard },
-              { text: "API token generated", icon: FaKey },
-              { text: "Item added", icon: FaBoxOpen },
-            ].map((activity, i) => {
-              const Icon = activity.icon;
-              return (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 text-sm text-gray-600"
-                >
-                  <div className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100">
-                    <Icon className="text-xs" />
-                  </div>
-                  {activity.text}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* TOP MODULES */}
-        <div className="bg-white p-6 rounded-2xl shadow ">
-          <h2 className="text-lg font-semibold text-[#265D85] mb-4">
-            Top Modules Usage
-          </h2>
-
-          <div className="space-y-4">
-            {[
-              { name: "EcomBi", value: 80 },
-              { name: "Data Mapping", value: 65 },
-              { name: "Reconciliation", value: 50 },
-            ].map((m, i) => (
-              <div key={i}>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>{m.name}</span>
-                  <span>{m.value}%</span>
-                </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full">
-                  <div
-                    className="h-2 bg-gradient-to-br from-[#265D85] via-[#1e3f5a] to-[#F48120] rounded-full"
-                    style={{ width: `${m.value}%` }}
-                  />
-                </div>
+              <div className="text-gray-400">
+                Includes plans & tools purchases
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-
-      </div>
+        </>
+      )}
     </div>
   );
 }

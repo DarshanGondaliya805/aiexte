@@ -40,8 +40,8 @@ export default function AddBlogModal({ data, onClose, onSuccess }: Props) {
 
       const payload = {
         ...form,
-        category: form.category.split(",").map((c) => c.trim()),
-        tags: form.tags.split(",").map((t) => t.trim()),
+        category: form.category.split(",").map((c: string) => c.trim()),
+        tags: form.tags.split(",").map((t: string) => t.trim()),
         featuredImage: file
           ? file.name
           : form.featuredImage || "/blog/default.jpg",

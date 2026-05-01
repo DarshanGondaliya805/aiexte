@@ -1,41 +1,83 @@
+// src/components/user/UserTable.tsx
+
 import {
   FaEdit,
   FaTrash,
   FaUserCircle,
 } from "react-icons/fa";
-import { useEffect, useState } from "react";
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
 import {
   fetchUsers,
   deleteUserApi,
   type UserApiResponse,
 } from "../../data/userService";
+
 import EditUserModal from "./EditUserModal";
 
+// ✅ RESPONSE TYPE
+type UsersResponse = {
+  users: UserApiResponse[];
+};
+
 export default function UserTable() {
-  const [users, setUsers] = useState<UserApiResponse[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
+  const [users, setUsers] =
+    useState<UserApiResponse[]>(
+      []
+    );
 
-  const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [showEditModal, setShowEditModal] = useState(false);
+  const [loading, setLoading] =
+    useState(false);
 
+  const [page, setPage] =
+    useState(1);
+
+  const [selectedUser, setSelectedUser] =
+    useState<UserApiResponse | null>(
+      null
+    );
+
+  const [showEditModal, setShowEditModal] =
+    useState(false);
+
+  // ✅ LOAD USERS
   const loadUsers = async () => {
     try {
       setLoading(true);
 
-      const res = await fetchUsers({
-        search: "",
-        page,
-        limit: 10,
-        sort: "DESC",
-      });
+      const res =
+        await fetchUsers({
+          search: "",
+          page,
+          limit: 10,
+          sort: "DESC",
+        });
 
-      const data =
-        res?.data?.users || res?.data || res?.users || [];
+      console.log(
+        "USERS 👉",
+        res
+      );
 
-      setUsers(data);
+      // ✅ SAFE USERS
+      const usersData =
+        Array.isArray(
+          (
+            res as UsersResponse
+          )?.users
+        )
+          ? (
+              res as UsersResponse
+            ).users
+          : [];
+
+      setUsers(usersData);
     } catch (err) {
       console.error(err);
+
       setUsers([]);
     } finally {
       setLoading(false);
@@ -46,28 +88,36 @@ export default function UserTable() {
     loadUsers();
   }, [page]);
 
-  // 🔥 DELETE WITH CONFIRM
-  const deleteUser = async (id: number) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this user?"
-    );
+  // ✅ DELETE USER
+  const deleteUser =
+    async (id: number) => {
+      const confirmDelete =
+        window.confirm(
+          "Are you sure you want to delete this user?"
+        );
 
-    if (!confirmDelete) return;
+      if (!confirmDelete)
+        return;
 
-    try {
-      await deleteUserApi(id);
+      try {
+        await deleteUserApi(id);
 
-      setUsers((prev) => prev.filter((u) => u.id !== id));
+        setUsers((prev) =>
+          prev.filter(
+            (u) => u.id !== id
+          )
+        );
 
-      alert("User deleted successfully ✅");
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
+        alert(
+          "User deleted successfully ✅"
+        );
+      } catch (err: any) {
+        alert(err.message);
+      }
+    };
 
   return (
     <div className="w-full bg-white rounded-2xl shadow overflow-hidden flex flex-col">
-
       {/* HEADER */}
       <div className="px-6 py-4 border-b border-gray-200 font-semibold text-gray-800">
         User Management
@@ -83,17 +133,30 @@ export default function UserTable() {
       {/* TABLE */}
       {!loading && (
         <div className="flex-1 overflow-auto">
-
           {/* TABLE HEADER */}
           <div className="grid grid-cols-[260px_150px_150px_120px_150px] bg-gray-50 text-xs uppercase text-gray-500 font-medium border-b border-gray-200">
-            <div className="px-6 py-3">User</div>
-            <div className="px-6 py-3">Role</div>
-            <div className="px-6 py-3">Phone</div>
-            <div className="px-6 py-3">Status</div>
-            <div className="px-6 py-3 text-right">Actions</div>
+            <div className="px-6 py-3">
+              User
+            </div>
+
+            <div className="px-6 py-3">
+              Role
+            </div>
+
+            <div className="px-6 py-3">
+              Phone
+            </div>
+
+            <div className="px-6 py-3">
+              Status
+            </div>
+
+            <div className="px-6 py-3 text-right">
+              Actions
+            </div>
           </div>
 
-          {/* TABLE BODY */}
+          {/* BODY */}
           {users.map((user) => (
             <div
               key={user.id}
@@ -102,10 +165,12 @@ export default function UserTable() {
               {/* USER */}
               <div className="px-6 py-4 flex items-center gap-3">
                 <FaUserCircle className="text-2xl text-gray-400" />
+
                 <div>
                   <div className="font-medium text-gray-800">
                     {user.name}
                   </div>
+
                   <div className="text-xs text-gray-500">
                     {user.email}
                   </div>
@@ -121,7 +186,8 @@ export default function UserTable() {
 
               {/* PHONE */}
               <div className="px-6 py-4 text-gray-600">
-                {user.phone || "-"}
+                {user.phone ||
+                  "-"}
               </div>
 
               {/* STATUS */}
@@ -133,7 +199,9 @@ export default function UserTable() {
                       : "bg-red-100 text-red-500"
                   }`}
                 >
-                  {user.isActive ? "Active" : "Inactive"}
+                  {user.isActive
+                    ? "Active"
+                    : "Inactive"}
                 </span>
               </div>
 
@@ -141,8 +209,13 @@ export default function UserTable() {
               <div className="px-6 py-4 flex justify-end gap-2">
                 <button
                   onClick={() => {
-                    setSelectedUser(user);
-                    setShowEditModal(true);
+                    setSelectedUser(
+                      user
+                    );
+
+                    setShowEditModal(
+                      true
+                    );
                   }}
                   className="p-2 rounded-lg hover:bg-gray-100"
                 >
@@ -150,7 +223,11 @@ export default function UserTable() {
                 </button>
 
                 <button
-                  onClick={() => deleteUser(user.id)}
+                  onClick={() =>
+                    deleteUser(
+                      user.id
+                    )
+                  }
                   className="p-2 rounded-lg hover:bg-red-100 text-red-500"
                 >
                   <FaTrash />
@@ -160,7 +237,8 @@ export default function UserTable() {
           ))}
 
           {/* EMPTY */}
-          {users.length === 0 && (
+          {users.length ===
+            0 && (
             <div className="p-6 text-center text-gray-400">
               No users found
             </div>
@@ -171,16 +249,27 @@ export default function UserTable() {
       {/* PAGINATION */}
       <div className="p-4 flex justify-end items-center gap-3 border-t border-gray-200">
         <button
-          onClick={() => setPage((p) => Math.max(p - 1, 1))}
+          onClick={() =>
+            setPage((p) =>
+              Math.max(
+                p - 1,
+                1
+              )
+            )
+          }
           className="px-3 py-1 border rounded"
         >
           Prev
         </button>
 
-        <span className="text-sm">Page {page}</span>
+        <span className="text-sm">
+          Page {page}
+        </span>
 
         <button
-          onClick={() => setPage((p) => p + 1)}
+          onClick={() =>
+            setPage((p) => p + 1)
+          }
           className="px-3 py-1 border rounded"
         >
           Next
@@ -188,15 +277,19 @@ export default function UserTable() {
       </div>
 
       {/* EDIT MODAL */}
-      {showEditModal && (
-        <EditUserModal
-          user={selectedUser}
-          onClose={() => {
-            setShowEditModal(false);
-            loadUsers();
-          }}
-        />
-      )}
+      {showEditModal &&
+        selectedUser && (
+          <EditUserModal
+            user={selectedUser}
+            onClose={() => {
+              setShowEditModal(
+                false
+              );
+
+              loadUsers();
+            }}
+          />
+        )}
     </div>
   );
 }

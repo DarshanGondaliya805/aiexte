@@ -1,6 +1,6 @@
 // src/data/videoService.ts
 
-import { api } from "../api/apiClient";
+import { api } from "../api/apiclient";
 
 /* ✅ INTERFACE */
 export interface Video {
@@ -23,7 +23,7 @@ export const uploadVideo = async (formData: FormData) => {
   return api.post("/videos/admin/upload", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
-    },
+    } as any,
   });
 };
 

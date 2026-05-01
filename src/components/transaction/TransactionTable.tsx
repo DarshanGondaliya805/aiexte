@@ -17,7 +17,17 @@ type Transaction = {
     };
   };
 };
+type TransactionResponse = {
+  transactions: Transaction[];
 
+  pagination: {
+    total: number;
+    totalRecords: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+};
 export default function TransactionsTable() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [search, setSearch] = useState("");
@@ -30,25 +40,53 @@ export default function TransactionsTable() {
   // ✅ FIX: added missing state
   const [totalPages, setTotalPages] = useState(1);
 
+  // ✅ REPLACE loadTransactions FUNCTION WITH THIS
+
   const loadTransactions = async () => {
     try {
-      const res = await listAdminTransactions({
-        page,
-        limit,
-        search,
-        status,
-      });
+      const res =
+        await listAdminTransactions({
+          page,
+          limit,
+          search,
+          status:
+            status || undefined,
+        });
 
-      console.log("API RESPONSE 👉", res);
+      console.log(
+        "API RESPONSE 👉",
+        res
+      );
 
-      // ✅ safe handling (your API already clean now)
-      const transactions = res?.transactions || [];
-      const totalPages = res?.pagination?.totalPages || 1;
+      // ✅ SAFE RESPONSE
+      const transactionData =
+        Array.isArray(
+          (
+            res as TransactionResponse
+          )?.transactions
+        )
+          ? (
+            res as TransactionResponse
+          ).transactions
+          : [];
 
-      setTransactions(transactions);
-      setTotalPages(totalPages);
+      const total =
+        (
+          res as TransactionResponse
+        )?.pagination
+          ?.totalPages || 1;
+
+      setTransactions(
+        transactionData
+      );
+
+      setTotalPages(total);
     } catch (err) {
-      console.error("Failed to load transactions", err);
+      console.error(
+        "Failed to load transactions",
+        err
+      );
+
       setTransactions([]);
     }
   };
@@ -151,13 +189,12 @@ export default function TransactionsTable() {
 
               <div className="p-3">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                    t.status === "success"
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${t.status === "success"
                       ? "bg-green-100 text-green-600"
                       : t.status === "failed"
-                      ? "bg-red-100 text-red-500"
-                      : "bg-yellow-100 text-yellow-600"
-                  }`}
+                        ? "bg-red-100 text-red-500"
+                        : "bg-yellow-100 text-yellow-600"
+                    }`}
                 >
                   {t.status}
                 </span>

@@ -18,7 +18,7 @@ export default function AdminMeetings() {
   const loadMeetings = async () => {
     try {
       const res = await getAdminMeetings();
-      setMeetings(res.data || res);
+      setMeetings((res as any).data || (res as any));
     } catch (error) {
       console.error(error);
     }

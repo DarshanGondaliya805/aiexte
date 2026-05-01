@@ -61,7 +61,7 @@ export default function MeetingModal({
 
       console.log("Plans 👉", res);
 
-      setPlans(res?.plans || []);
+      setPlans(res || []);
     } catch (err) {
       console.error("Failed to load plans", err);
       setPlans([]);

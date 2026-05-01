@@ -8,7 +8,7 @@ import {
   FaLock,
   FaUser,
 } from "react-icons/fa";
-import { signup as signupUser } from "../data/authService";
+import { signup as signupUser } from "../data/authservice";
 
 export default function SignupPage() {
   const [name, setName] = useState("");

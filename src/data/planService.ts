@@ -1,4 +1,4 @@
-import { api } from "../api/apiClient";
+import { api } from "../api/apiclient";
 
 export type PlanStatus = "active" | "inactive" | string;
 
@@ -152,15 +152,48 @@ export const deletePlan = async (id: number | string): Promise<void> => {
   await api.delete<void>(`/plans/admin/${id}`);
 };
 
+type PlansByCategoryResponse = {
+  plans?: Plan[];
+
+  data?: {
+    data?: Plan[];
+  };
+};
+
 export const getPlansByCategory = async (params: {
   category: string;
   page?: number;
   limit?: number;
   sort?: string;
-}) => {
-  const query = new URLSearchParams(params as any).toString();
+}): Promise<Plan[]> => {
+  const query =
+    new URLSearchParams(
+      params as any
+    ).toString();
 
-  const res = await api.get(`/plans/filter/by-category?${query}`);
+  const res =
+    await api.get<PlansByCategoryResponse>(
+      `/plans/filter/by-category?${query}`
+    );
 
-  return res?.data?.data || res?.data || res;
+  // ✅ SAFE RESPONSE
+  const plans =
+    Array.isArray(
+      (res as PlansByCategoryResponse)
+        ?.plans
+    )
+      ? (
+          res as PlansByCategoryResponse
+        ).plans!
+      : Array.isArray(
+            (
+              res as PlansByCategoryResponse
+            )?.data?.data
+          )
+        ? (
+            res as PlansByCategoryResponse
+          ).data!.data!
+        : [];
+
+  return plans;
 };

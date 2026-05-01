@@ -7,7 +7,7 @@ import LoginPage from "./auth/Login";
 import Dashboard from "./pages/Dashboard";
 import UsersPage from "./pages/UserPage";
 import ItemsPage from "./pages/Itemmasterpage";
-import SubscriptionsPage from "./pages/SubscriptionsPage";
+// import SubscriptionsPage from "./pages/SubscriptionsPage";
 import ApiTokensPage from "./pages/ApiTokensPage";
 import Sidebar from "./components/common/Sidebar";
 
@@ -26,6 +26,9 @@ import TransactionsPage from "./pages/TransactionsPage";
 import InquiriesPage from "./pages/InquiriesPage";
 import BlogsPage from "./pages/BlogsPage";
 import ToolsAdminPage from "./pages/Toolspage";
+import PurchasedToolsPage from "./pages/PurchasedToolsPage";
+import PlanSubscriptionReportPage from "./pages/PlanSubscriptionReportPage";
+import ToolPurchaseReportPage from "./pages/ToolPurchaseReportPage";
 
 
 // =========================
@@ -105,6 +108,7 @@ export default function App() {
         <Route path="/users" element={<UsersPage />} />
         <Route path="/items" element={<ItemsPage />} />
         <Route path="/tools" element={<ToolsAdminPage />} />
+        <Route path="/purchased-tools" element={<PurchasedToolsPage />} />
         <Route path="/tokens" element={<ApiTokensPage />} />
         <Route path="/plans" element={<Planpage />} />
         <Route path="/meetings" element={<AdminMeetings />} />
@@ -114,6 +118,16 @@ export default function App() {
         <Route path="/transactions" element={<TransactionsPage />} />
         <Route path="/inquiries" element={<InquiriesPage />} />
         <Route path="/blogs" element={<BlogsPage />} />
+        <Route
+          path="/reports/tools"
+          element={<ToolPurchaseReportPage />}
+        />
+
+        {/* PLANS REPORT */}
+        <Route
+          path="/reports/plans"
+          element={<PlanSubscriptionReportPage />}
+        />
       </Route>
 
       {/* ================= USER ================= */}

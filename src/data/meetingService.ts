@@ -1,6 +1,6 @@
 // src/services/meetingService.ts
 
-import { api } from "../api/apiClient";
+import { api } from "../api/apiclient";
 
 
 export const getAdminMeetings = async () => {

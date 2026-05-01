@@ -1,4 +1,4 @@
-import { api } from "../api/apiClient";
+import { api } from "../api/apiclient";
 
 // 📥 Get all inquiries
 export const getInquiries = async (payload?: any) => {

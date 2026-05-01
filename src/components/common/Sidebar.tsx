@@ -8,6 +8,7 @@ import {
   FaKey,
   FaVideo,
   FaSignOutAlt,
+  FaChartLine,
 } from "react-icons/fa";
 import { MdMeetingRoom } from "react-icons/md";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -43,6 +44,9 @@ export default function Sidebar() {
           title: "Business",
           items: [
             { name: "Tools", icon: FaCreditCard, path: "/tools" },
+            { name: " Tool Reports", icon: FaChartLine, path: "/reports/tools" },
+            { name: "Plan Reports", icon: FaChartLine, path: "/reports/plans" },
+            { name: "Purchased Tools", icon: FaCreditCard, path: "/purchased-tools" },
             { name: "Transactions", icon: FaCreditCard, path: "/transactions" },
           ],
         },
