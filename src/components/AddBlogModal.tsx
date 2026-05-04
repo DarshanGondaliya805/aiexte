@@ -35,28 +35,47 @@ export default function AddBlogModal({ data, onClose, onSuccess }: Props) {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    try {
-      setLoading(true);
+  try {
+    setLoading(true);
 
-      const payload = {
-        ...form,
-        category: form.category.split(",").map((c: string) => c.trim()),
-        tags: form.tags.split(",").map((t: string) => t.trim()),
-        featuredImage: file
-          ? file.name
-          : form.featuredImage || "/blog/default.jpg",
-      };
+    const formData = new FormData();
 
-      await createBlog(payload);
+    formData.append("title", form.title);
+    // formData.append("slug", form.slug);
+    formData.append("excerpt", form.excerpt);
+    formData.append("content", form.content);
+    formData.append("status", form.status);
 
-      onSuccess();
-      onClose();
-    } catch (err: any) {
-      alert(err.message || "Failed to add blog");
-    } finally {
-      setLoading(false);
+    // array values
+    form.category
+      .split(",")
+      .map((c: string) => c.trim())
+      .forEach((cat: string) => {
+        formData.append("category[]", cat);
+      });
+
+    form.tags
+      .split(",")
+      .map((t: string) => t.trim())
+      .forEach((tag: string) => {
+        formData.append("tags[]", tag);
+      });
+
+    // IMPORTANT → backend field name must be "image"
+    if (file) {
+      formData.append("image", file);
     }
-  };
+
+    await createBlog(formData);
+
+    onSuccess();
+    onClose();
+  } catch (err: any) {
+    alert(err.message || "Failed to add blog");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-center items-center">
