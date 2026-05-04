@@ -34,29 +34,49 @@ export default function EditBlogModal({ data, onClose, onSuccess }: Props) {
 
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async () => {
-    try {
-      setLoading(true);
+const handleSubmit = async () => {
+  try {
+    setLoading(true);
 
-      const payload = {
-        ...form,
-        category: form.category.split(",").map((c: string) => c.trim()),
-        tags: form.tags.split(",").map((t: string) => t.trim()),
-        featuredImage: file
-          ? file.name
-          : form.featuredImage || "/blog/default.jpg",
-      };
+    const formData = new FormData();
 
-      await updateBlog(data.id, payload);
+    formData.append("title", form.title);
+    // formData.append("slug", form.slug);
+    formData.append("excerpt", form.excerpt);
+    formData.append("content", form.content);
+    formData.append("status", form.status);
 
-      onSuccess();
-      onClose();
-    } catch (err: any) {
-      alert(err.message || "Update failed");
-    } finally {
-      setLoading(false);
+    // category array
+    form.category
+      .split(",")
+      .map((c: string) => c.trim())
+      .forEach((cat: string) => {
+        formData.append("category[]", cat);
+      });
+
+    // tags array
+    form.tags
+      .split(",")
+      .map((t: string) => t.trim())
+      .forEach((tag: string) => {
+        formData.append("tags[]", tag);
+      });
+
+    // image upload
+    if (file) {
+      formData.append("image", file);
     }
-  };
+
+    await updateBlog(data.id, formData);
+
+    onSuccess();
+    onClose();
+  } catch (err: any) {
+    alert(err.message || "Update failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-center items-center">

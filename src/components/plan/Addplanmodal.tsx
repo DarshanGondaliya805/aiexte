@@ -22,6 +22,7 @@ export default function AddSubscriptionModal({
 
   const [form, setForm] = useState({
     name: "",
+    subtitle: "",
     price: "",
     description: "",
     features: "",
@@ -58,7 +59,7 @@ export default function AddSubscriptionModal({
 
       const payload = {
         title: form.name,
-        subtitle: "Best for professionals",
+        subtitle: form.subtitle,
         description: form.description,
         offerText: form.highlight || "",
         category: form.category,
@@ -115,7 +116,7 @@ export default function AddSubscriptionModal({
               Basic Info
             </h3>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <InputField
                 icon={FaTag}
                 name="name"
@@ -123,7 +124,13 @@ export default function AddSubscriptionModal({
                 value={form.name}
                 onChange={handleChange}
               />
-
+              <InputField
+                icon={FaTag}
+                name="subtitle"
+                placeholder="Plan Subtitle"
+                value={form.subtitle}
+                onChange={handleChange}
+              />
               <InputField
                 icon={FaRupeeSign}
                 name="price"
@@ -132,6 +139,8 @@ export default function AddSubscriptionModal({
                 onChange={handleChange}
                 type="number"
               />
+
+
             </div>
           </div>
 

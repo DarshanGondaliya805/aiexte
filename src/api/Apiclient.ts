@@ -6,8 +6,9 @@ export type ApiRequestConfig = {
   skipAuth?: boolean;
 };
 
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://52.66.166.24:3001";
-const API_ROOT = import.meta.env.VITE_API_ROOT ?? "/api";
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+
+const API_ROOT = (import.meta.env.VITE_API_ROOT ?? "/api").replace(/^\/?/, "/");
 
 const buildQueryString = (
   query?: Record<string, string | number | boolean | null | undefined>
