@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { api } from "../../api/apiclient";
+import { api } from "../../api/Apiclient";
 
 type PurchasedTool = {
   id: number;

@@ -1,4 +1,4 @@
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 export const listAdminTransactions = async (params: {
   page?: number;

@@ -1,4 +1,4 @@
-import { api, setAuthToken } from "../api/apiclient";
+import  {  api, setAuthToken } from "../api/Apiclient";
 import type { User } from "./user";
 
 export type LoginPayload = {

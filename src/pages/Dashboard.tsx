@@ -9,7 +9,7 @@ import {
   FaShoppingCart,
   FaArrowUp,
 } from "react-icons/fa";
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 
 interface DashboardStats {

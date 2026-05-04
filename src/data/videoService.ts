@@ -1,6 +1,6 @@
 // src/data/videoService.ts
 
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 /* ✅ INTERFACE */
 export interface Video {

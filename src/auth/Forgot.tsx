@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEnvelope } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
 

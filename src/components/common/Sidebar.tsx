@@ -27,7 +27,7 @@ export default function Sidebar() {
         {
           title: "Main",
           items: [
-            { name: "Dashboard", icon: FaTachometerAlt, path: "/dashboard" },
+            { name: "Dashboards", icon: FaTachometerAlt, path: "/dashboard" },
           ],
         },
         {

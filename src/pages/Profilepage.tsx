@@ -19,7 +19,7 @@ import {
   api,
   getAuthToken,
   setAuthToken,
-} from "../api/apiclient";
+} from "../api/Apiclient";
 
 // ✅ USER TYPE
 type User = {

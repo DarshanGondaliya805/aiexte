@@ -1,4 +1,4 @@
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 export type PlanStatus = "active" | "inactive" | string;
 

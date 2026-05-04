@@ -1,4 +1,4 @@
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 export const listToolsAdmin = async (params: {
   search?: string;

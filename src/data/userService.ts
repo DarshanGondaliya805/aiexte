@@ -38,7 +38,7 @@
 
 
 
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 // ✅ CLEAN INTERFACE (single definition)
 export interface UserApiResponse {

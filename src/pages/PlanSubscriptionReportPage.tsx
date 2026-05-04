@@ -7,7 +7,7 @@ import {
   FaChartLine,
 } from "react-icons/fa";
 
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 // ✅ PLAN TYPE
 type PlanReport = {

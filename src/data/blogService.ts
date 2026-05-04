@@ -1,4 +1,4 @@
-import { api } from "../api/apiclient";
+import { api } from "../api/Apiclient";
 
 // 📥 LIST
 export const getBlogs = (payload: any) =>
