@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { FaEdit, FaTrash, FaSearch, FaPlus, FaCrown } from "react-icons/fa";
 import AddSubscriptionModal from "./Addplanmodal";
 import {
-  createPlan,
   deletePlan,
   listPlans,
   updatePlan,
@@ -21,25 +20,42 @@ export default function SubscriptionTable() {
 
   const loadPlans = async () => {
     try {
-      const result = await listPlans({ search, page, limit, sort: "DESC" });
-      setPlans(result.plans);
+      const result = await listPlans({
+        search,
+        page,
+        limit,
+        sort: "DESC",
+      });
+
+      // ✅ SHOW ONLY ACTIVE PLANS
+      const activePlans = (result?.plans || []).filter(
+        (plan: SubscriptionPlan) =>
+          plan.status?.toLowerCase() === "active"
+      );
+
+      setPlans(activePlans);
     } catch (error) {
       console.error("Failed to load plans", error);
     }
   };
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSearchChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     setSearch(e.target.value);
     setPage(1);
   };
 
-  const handleAddPlan = async (newPlan: Omit<SubscriptionPlan, "id" | "createdAt">) => {
+  const handleAddPlan = async (createdPlan: SubscriptionPlan) => {
     try {
-      const createdPlan = await createPlan(newPlan);
-      setPlans((prev) => [createdPlan, ...prev]);
+      // ✅ JUST UPDATE UI
+      if (createdPlan.status?.toLowerCase() === "active") {
+        setPlans((prev) => [createdPlan, ...prev]);
+      }
+
       setPage(1);
     } catch (error) {
-      console.error("Failed to create plan", error);
+      console.error("Failed to add plan", error);
     }
   };
 
@@ -48,7 +64,9 @@ export default function SubscriptionTable() {
 
     try {
       await deletePlan(id);
-      setPlans((prev) => prev.filter((plan) => plan.id !== id));
+      setPlans((prev) =>
+        prev.filter((plan) => plan.id !== id)
+      );
     } catch (error) {
       console.error("Failed to delete plan", error);
     }
@@ -58,7 +76,9 @@ export default function SubscriptionTable() {
     setEditPlan(plan);
   };
 
-  const handleUpdatePlan = async (updatedPlan: SubscriptionPlan) => {
+  const handleUpdatePlan = async (
+    updatedPlan: SubscriptionPlan
+  ) => {
     try {
       const savedPlan = await updatePlan(updatedPlan.id, {
         title: updatedPlan.title,
@@ -70,11 +90,22 @@ export default function SubscriptionTable() {
         duration: updatedPlan.duration,
         status: updatedPlan.status,
       });
-      setPlans((prev) =>
-        prev.map((plan) =>
-          plan.id === savedPlan.id ? { ...plan, ...savedPlan } : plan
-        )
-      );
+
+      // ✅ REMOVE FROM TABLE IF INACTIVE
+      if (savedPlan.status?.toLowerCase() !== "active") {
+        setPlans((prev) =>
+          prev.filter((plan) => plan.id !== savedPlan.id)
+        );
+      } else {
+        setPlans((prev) =>
+          prev.map((plan) =>
+            plan.id === savedPlan.id
+              ? { ...plan, ...savedPlan }
+              : plan
+          )
+        );
+      }
+
       setEditPlan(null);
     } catch (error) {
       console.error("Failed to update plan", error);
@@ -95,7 +126,9 @@ export default function SubscriptionTable() {
               Show
               <select
                 value={limit}
-                onChange={(e) => setLimit(Number(e.target.value))}
+                onChange={(e) =>
+                  setLimit(Number(e.target.value))
+                }
                 className="border border-gray-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#265D85]/30"
               >
                 {[10, 25, 50, 100].map((n) => (
@@ -109,6 +142,7 @@ export default function SubscriptionTable() {
 
             <div className="relative">
               <FaSearch className="absolute left-3 top-3 text-gray-400 text-xs" />
+
               <input
                 type="text"
                 placeholder="Search subscription..."
@@ -137,24 +171,35 @@ export default function SubscriptionTable() {
               <div className="px-4 py-3">Plan Name</div>
               <div className="px-4 py-3">Price</div>
               <div className="px-4 py-3">Description</div>
-              <div className="px-4 py-3">Category / Duration</div>
+              <div className="px-4 py-3">
+                Category / Duration
+              </div>
               <div className="px-4 py-3">Offer</div>
               <div className="px-4 py-3">Status</div>
               <div className="px-4 py-3">Created</div>
-              <div className="px-4 py-3 text-right">Actions</div>
+              <div className="px-4 py-3 text-right">
+                Actions
+              </div>
             </div>
 
             {/* BODY */}
-            {plans.slice(0, limit).map((plan) => (
+            {plans.map((plan) => (
               <div
                 key={plan.id}
                 className="grid grid-cols-[80px_210px_140px_230px_320px_240px_130px_180px_130px] items-center border-b border-gray-200 hover:bg-gray-50 transition"
               >
-                <div className="px-4 py-4 font-medium text-gray-700">{plan.id}</div>
+                <div className="px-4 py-4 font-medium text-gray-700">
+                  {plan.id}
+                </div>
 
                 <div className="px-4 py-4">
-                  <div className="font-semibold text-gray-800">{plan.title}</div>
-                  <div className="text-sm text-gray-500 mt-1">{plan.subtitle}</div>
+                  <div className="font-semibold text-gray-800">
+                    {plan.title}
+                  </div>
+
+                  <div className="text-sm text-gray-500 mt-1">
+                    {plan.subtitle}
+                  </div>
                 </div>
 
                 <div className="px-4 py-4 font-bold text-[#265D85]">
@@ -167,8 +212,13 @@ export default function SubscriptionTable() {
 
                 <div className="px-4 py-4">
                   <div className="space-y-1 text-sm text-gray-600">
-                    <div>Category: {plan.category}</div>
-                    <div>Duration: {plan.duration} days</div>
+                    <div>
+                      Category: {plan.category}
+                    </div>
+
+                    <div>
+                      Duration: {plan.duration} days
+                    </div>
                   </div>
                 </div>
 
@@ -179,18 +229,14 @@ export default function SubscriptionTable() {
                       {plan.offerText}
                     </span>
                   ) : (
-                    <span className="text-gray-400 text-sm">—</span>
+                    <span className="text-gray-400 text-sm">
+                      —
+                    </span>
                   )}
                 </div>
 
                 <div className="px-4 py-4">
-                  <span
-                    className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
-                      plan.status === "Active"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-600"
-                    }`}
-                  >
+                  <span className="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
                     {plan.status}
                   </span>
                 </div>
@@ -207,8 +253,11 @@ export default function SubscriptionTable() {
                   >
                     <FaEdit />
                   </button>
+
                   <button
-                    onClick={() => handleDeletePlan(plan.id)}
+                    onClick={() =>
+                      handleDeletePlan(plan.id)
+                    }
                     className="p-2.5 rounded-lg hover:bg-red-50 text-red-500 transition"
                     title="Delete"
                   >
@@ -220,7 +269,7 @@ export default function SubscriptionTable() {
 
             {plans.length === 0 && (
               <div className="py-14 text-center text-gray-500">
-                No subscription plans found.
+                No active subscription plans found.
               </div>
             )}
           </div>
@@ -291,9 +340,15 @@ function EditSubscriptionModal({
       <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
         <div className="flex justify-between items-center px-6 py-5 border-b bg-linear-to-r from-orange-50 to-blue-50">
           <div>
-            <h2 className="text-xl font-bold text-[#265D85]">Edit Subscription</h2>
-            <p className="text-sm text-gray-500">Update your subscription plan</p>
+            <h2 className="text-xl font-bold text-[#265D85]">
+              Edit Subscription
+            </h2>
+
+            <p className="text-sm text-gray-500">
+              Update your subscription plan
+            </p>
           </div>
+
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-red-500 text-xl"
@@ -306,13 +361,24 @@ function EditSubscriptionModal({
           <div className="grid grid-cols-2 gap-4">
             <input
               value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  title: e.target.value,
+                })
+              }
               placeholder="Plan Title"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
             />
+
             <input
               value={form.subtitle}
-              onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  subtitle: e.target.value,
+                })
+              }
               placeholder="Subtitle"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
             />
@@ -320,7 +386,12 @@ function EditSubscriptionModal({
 
           <textarea
             value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                description: e.target.value,
+              })
+            }
             placeholder="Description"
             className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
           />
@@ -328,13 +399,24 @@ function EditSubscriptionModal({
           <div className="grid grid-cols-2 gap-4">
             <input
               value={form.offerText}
-              onChange={(e) => setForm({ ...form, offerText: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  offerText: e.target.value,
+                })
+              }
               placeholder="Offer Text"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
             />
+
             <input
               value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  category: e.target.value,
+                })
+              }
               placeholder="Category"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
             />
@@ -343,14 +425,25 @@ function EditSubscriptionModal({
           <div className="grid grid-cols-2 gap-4">
             <input
               value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  price: e.target.value,
+                })
+              }
               placeholder="Price"
               type="number"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
             />
+
             <input
               value={form.duration}
-              onChange={(e) => setForm({ ...form, duration: e.target.value })}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  duration: e.target.value,
+                })
+              }
               placeholder="Duration (days)"
               type="number"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
@@ -359,11 +452,16 @@ function EditSubscriptionModal({
 
           <select
             value={form.status}
-            onChange={(e) => setForm({ ...form, status: e.target.value })}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                status: e.target.value,
+              })
+            }
             className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-[#265D85]/30"
           >
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
           </select>
         </div>
 
@@ -374,6 +472,7 @@ function EditSubscriptionModal({
           >
             Cancel
           </button>
+
           <button
             onClick={handleSubmit}
             className="px-6 py-2 rounded-lg bg-linear-to-r from-orange-400 to-[#265D85] text-white font-medium shadow hover:shadow-lg"
